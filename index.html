@@ -570,7 +570,15 @@ let _saveTimer = null;
 
 function scheduleSave() {
   clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(persistState, 300);
+  _saveTimer = setTimeout(() => { _saveTimer = null; persistState(); }, 300);
+}
+
+/** Writes any pending change immediately (tab hidden or closed). */
+function flushSave() {
+  if (_saveTimer === null) return;
+  clearTimeout(_saveTimer);
+  _saveTimer = null;
+  persistState();
 }
 
 function persistState() {
@@ -580,7 +588,11 @@ function persistState() {
   CHECKBOX_FIELDS.forEach(id => { data[id] = field(id).checked; });
   data.moscow = readMoscowRows();
   data.jalons = readJalonRows();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (err) {
+    console.warn('Autosave unavailable:', err);
+  }
 }
 
 function restoreState() {
@@ -759,7 +771,7 @@ function buildMarkdown(includeInternalNotes) {
   if (moscow.length === 0) {
     push('| — | — |');
   } else {
-    moscow.forEach(r => push(`| ${r.feature || '—'} | ${r.priority} |`));
+    moscow.forEach(r => push(`| ${mdCell(r.feature)} | ${r.priority} |`));
   }
 
   // §6
@@ -775,7 +787,7 @@ function buildMarkdown(includeInternalNotes) {
   h2('7. Livrables & jalons');
   push('| Jalon | Contenu livré | Échéance | Validé |', '|-------|---------------|----------|--------|');
   readJalonRows().forEach(j => {
-    push(`| ${j.name || '—'} | ${j.content || '—'} | ${fmtDate(j.deadline)} | ${j.validated ? '✅' : '☐'} |`);
+    push(`| ${mdCell(j.name)} | ${mdCell(j.content)} | ${fmtDate(j.deadline)} | ${j.validated ? '✅' : '☐'} |`);
   });
 
   // §8
@@ -821,6 +833,12 @@ function downloadMarkdown(includeInternalNotes) {
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
+
+/** Escapes a value for a Markdown table cell (pipes, line breaks). */
+function mdCell(value) {
+  if (!value) return '—';
+  return String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
 
 /** Returns element by id (shorthand) */
 function field(id) { return document.getElementById(id); }
@@ -890,6 +908,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Restore persisted state (or seed default jalons)
   restoreState();
+
+  // Flush pending autosave before the tab is hidden or closed
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSave();
+  });
+  window.addEventListener('pagehide', flushSave);
 });
 </script>
 

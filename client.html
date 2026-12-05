@@ -493,14 +493,26 @@ let _saveTimer = null;
 
 function scheduleSave() {
   clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(persistState, 300);
+  _saveTimer = setTimeout(() => { _saveTimer = null; persistState(); }, 300);
+}
+
+/** Writes any pending change immediately (tab hidden or closed). */
+function flushSave() {
+  if (_saveTimer === null) return;
+  clearTimeout(_saveTimer);
+  _saveTimer = null;
+  persistState();
 }
 
 function persistState() {
   const data = {};
   SIMPLE_FIELDS.forEach(id => { data[id] = field(id).value; });
   data.moscow = readMoscowRows();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (err) {
+    console.warn('Autosave unavailable:', err);
+  }
 }
 
 function restoreState() {
@@ -605,7 +617,7 @@ function buildMarkdown() {
   if (moscow.length === 0) {
     push('| — | — |');
   } else {
-    moscow.forEach(r => push(`| ${r.feature || '—'} | ${MOSCOW_LABELS[r.priority] || r.priority} |`));
+    moscow.forEach(r => push(`| ${mdCell(r.feature)} | ${MOSCOW_LABELS[r.priority] || r.priority} |`));
   }
 
   h2('6. Contraintes');
@@ -630,7 +642,7 @@ function downloadMarkdown() {
   const md       = buildMarkdown();
   const slug     = (val('client_name') || 'client')
                      .toLowerCase()
-                     .normalize('NFD').replace(/[̀-ͯ]/g, '')
+                     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
                      .replace(/[^a-z0-9]+/g, '-')
                      .replace(/^-|-$/g, '');
   const dateStr  = new Date().toISOString().slice(0, 10);
@@ -644,6 +656,12 @@ function downloadMarkdown() {
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
+
+/** Escapes a value for a Markdown table cell (pipes, line breaks). */
+function mdCell(value) {
+  if (!value) return '—';
+  return String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
 
 /** Returns element by id (shorthand) */
 function field(id) { return document.getElementById(id); }
@@ -694,6 +712,12 @@ document.addEventListener('DOMContentLoaded', () => {
   field('btn_reset').addEventListener('click', resetForm);
 
   restoreState();
+
+  // Flush pending autosave before the tab is hidden or closed
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSave();
+  });
+  window.addEventListener('pagehide', flushSave);
 });
 </script>
 
