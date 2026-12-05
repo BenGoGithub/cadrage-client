@@ -1,4 +1,4 @@
-<!-- template-version: v1.1 -->
+<!-- template-version: v1.2 -->
 # CLAUDE.md — Outil de cadrage client interactif
 
 Fichier de référence lu à chaque session.
@@ -9,6 +9,7 @@ Fichier de référence lu à chaque session.
 
 - Ne jamais commiter `.env`, `.env.*`, `*.local`.
 - Ne jamais inclure de secrets, clés API ou tokens dans le code ou les commits.
+- Ne jamais commiter de données client (cadrages remplis, exports JSON ou Markdown) : le dépôt est public.
 - Validation explicite requise avant toute action destructive (suppression, force-push, etc.).
 - Proposer avant d'agir — ne jamais modifier sans que Ben ait dit « go ».
 
@@ -18,8 +19,10 @@ Fichier de référence lu à chaque session.
 
 - **Langue** : répondre en français. Commits, commentaires et docstrings en anglais.
 - **Commits** : conventionnels (`feat:`, `fix:`, `docs:`, `chore:`), pas de `Co-Authored-By`.
+- **Aucune mention d'un assistant IA** dans les commits, le code ou les commentaires.
 - **Ne jamais produire de code sans demande explicite.**
 - **DRY / KISS / Clean Code** — pas d'abstraction prématurée.
+- **Commandes shell** : une commande par bloc.
 
 ---
 
@@ -28,26 +31,34 @@ Fichier de référence lu à chaque session.
 - **Nom** : Outil de cadrage client interactif
 - **Type** : artefact web autonome — livrable client + support soutenance CDA
 - **Objectif** : cadrer un projet web client avant développement, réutilisable sur tous les futurs clients
-- **Stack** : HTML / CSS / JS vanilla, fichier unique, zéro dépendance, zéro backend
+- **Stack** : HTML / CSS / JS vanilla, zéro dépendance, zéro backend, CSS et JS inline dans chaque page
 - **Structure** :
-  - `cadrage-client.html` — artefact complet (HTML + CSS + JS inline)
-  - `cadrage-projet-client.md` — canevas source / spec des 8 sections
+  - `cadrage-client.html` — outil interne complet (sections 1–8 + notes de décision)
+  - `client.html` — version allégée à envoyer au client (sans notes internes)
+  - `index.html` — copie de `cadrage-client.html` servie à la racine de GitHub Pages
+  - `cadrage-projet-client.md` — canevas source / spec des 8 sections (seule spec de référence)
+  - `docs/plans/` — plans d'évolution
+  - `docs/decisions/` — décisions propres à l'outil
   - `README.md` — description, usage, déploiement
+- **Plan en cours** : `docs/plans/plan-global-cadrage-client.md`
 
 ---
 
 ## Workflow Git
 
-- Branches : `actualisation` (staging) → `main` (prod / publication)
+- Branches : `actualisation` (staging) → `main` (prod / publication, branche par défaut)
+- GitHub Pages publie `main` : https://bengogithub.github.io/cadrage-client/
 - Flux montant : `feat/*` | `fix/*` | `docs/*` | `chore/*` → `actualisation` → `main`
-- Ben seul mergeur vers `main`
-- Pas de PR automatique — merge direct sur `actualisation`, PR pour `main`
+- Fusion en squash vers `actualisation` ; Ben seul mergeur vers `main`
 - Pas de `--no-verify`, pas de force-push sans validation explicite
+- Toute évolution touchant `cadrage-client.html` est reportée dans `index.html` (et dans `client.html` si la logique est partagée)
 
 ---
 
 ## Workflow Tâches
 
-- **Pas de liste Nextcloud dédiée** (garde-fou 5 listes + critère de durabilité < 3 mois).
-- Les tâches de dev sont rattachées à la liste **`Soutenance`** dans Nextcloud.
+- Liste Nextcloud : **`project-operating-system`** (TASK_ROUTING §3 et §5, `nextcloud-structure.yaml`).
+- Tâche à double usage outil + soutenance : liste `project-operating-system`, mention « CDA » dans la description. La liste `Soutenance` reste réservée au dossier CDA.
+- Forme : tâches et sous-tâches (pas de board Deck pour ce dépôt).
+- Avant toute création de tâche : proposer le bloc prévu par TASK_ROUTING §1 et attendre confirmation.
 - Suivre `docs/TASK_ROUTING.md` du repo Productivity pour tout arbitrage de routing.
