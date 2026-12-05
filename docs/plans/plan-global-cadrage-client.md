@@ -27,7 +27,7 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 |---|----------|----------------|----------|
 | D1 | Liste de référence | project-operating-system | Déjà prévue par TASK_ROUTING §3/§5 et le YAML ; Soutenance reste pour le dossier CDA |
 | D2 | Tâche à double usage (outil + CDA) | Liste project-operating-system, mention « CDA » dans la description | Le résultat est l'outil ; la soutenance le réutilise |
-| D3 | Où publier l'outil | Sous-domaine sur l'offre o2switch Cloud (ex. cadrage.domaine.fr), déployé depuis main ; GitHub Pages optionnel en vitrine portfolio, depuis main | Domaine pro, hébergement en France, à côté du Nextcloud. Un push sur actualisation (staging) ne doit jamais être public |
+| D3 | Où publier l'outil | Sous-domaine du futur domaine freelance (ex. cadrage.domaine.fr) sur l'offre o2switch Cloud, déployé depuis main. Dépôt privé, GitHub Pages abandonné | Domaine pro, hébergement en France, à côté du Nextcloud. Un push sur actualisation (staging) ne doit jamais être public |
 | D4 | POST /cadrage/submit (ADR-010, sur nextcloud-middleware) | Garder, mais après GT3 : le schéma JSON de l'outil devient le contrat de l'endpoint | L'outil reste « zéro backend » (l'endpoint vit dans le middleware). Un seul format pour le fichier et l'envoi ; en attendant, le client envoie son fichier JSON |
 | D5 | Où consigner les décisions de l'outil | docs/decisions/ dans cadrage-client | Les décisions vivent avec le code ; Productivity garde le routage |
 | D6 | Conservation des données client | Fichiers JSON dans Nextcloud (o2switch), hors dépôt, supprimés X mois après la fin du projet client | RGPD : durée à fixer. Les sauvegardes o2switch gardent 45 jours : une suppression n'est effective qu'après ce délai, à mentionner au client |
@@ -38,11 +38,12 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 ### GT1 — Aligner la gouvernance du dépôt · Documentation · priorité Basse
 
 - Corriger le CLAUDE.md : liste project-operating-system, retrait « 5 listes » et « pas de liste dédiée », structure à 3 fichiers HTML, branche publiée.
-- Mettre à jour le README : rôle de chaque fichier, branche Pages, lien vers la version client.
-- Ajouter une licence (MIT) et le schéma Mermaid du parcours.
+- Mettre à jour le README : rôle de chaque fichier, publication, lien vers la version client.
+- Ajouter le schéma Mermaid du parcours (dépôt privé : pas de licence open source).
 - Corriger la description de la tâche terminée « Créer repo GitHub » (origin désormais configuré).
 - Ajouter docs/plans/ (ce plan) et docs/decisions/.
-- Déployer main sur le sous-domaine o2switch (cPanel, Git Version Control) ; GitHub Pages publie main depuis le 2026-12-05.
+- Choisir et acheter le domaine, puis déployer main sur le sous-domaine (cPanel, Git Version Control, clé de déploiement SSH en lecture seule).
+- Passer le dépôt en privé une fois le déploiement vérifié (GitHub Pages s'arrête alors).
 
 ### GT2 — Fusionner les deux pages HTML · Architecture + Dev
 

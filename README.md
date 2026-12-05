@@ -3,7 +3,7 @@
 Formulaire web interactif pour cadrer un projet client avant développement.
 Zéro dépendance — chaque page est un fichier HTML autonome à ouvrir ou héberger.
 
-**En ligne** : [outil interne](https://bengogithub.github.io/cadrage-client/) · [version client](https://bengogithub.github.io/cadrage-client/client.html)
+**En ligne** (à venir) : outil interne `https://cadrage.<domaine>.fr/` · version client `https://cadrage.<domaine>.fr/client.html`
 
 ---
 
@@ -26,7 +26,7 @@ HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN
 
 ```mermaid
 flowchart TD
-    T["Modèle public<br/>(ce dépôt)"] -->|"Nouveau client"| W["Espace privé<br/>un par client"]
+    T["Modèle<br/>(ce dépôt)"] -->|"Nouveau client"| W["Espace privé<br/>un par client"]
     W --> STAGES
 
     subgraph STAGES["Cadrage en deux temps. L'outil structure, je décide, le client valide."]
@@ -50,22 +50,18 @@ flowchart TD
 Ouvrir `cadrage-client.html` (usage interne) ou `client.html` (à envoyer au client) dans le navigateur.
 Les données sont persistées localement entre les sessions.
 
-### GitHub Pages
+### Hébergement
 
-Pages publie la branche `main` : `index.html` est servi à la racine.
+La branche `main` est déployée sur `cadrage.<domaine>.fr` (hébergement mutualisé, cPanel, Git Version Control) : `index.html` est servi à la racine.
 Le travail en cours se fait sur `actualisation` et n'est publié qu'après fusion vers `main`.
-
-### Hébergement statique
-
-Copier les fichiers HTML dans le répertoire web servi.
-Aucune configuration serveur requise.
+Aucune configuration serveur requise : les pages sont statiques.
 
 ## Fichiers
 
 | Fichier | Rôle |
 |---------|------|
 | `cadrage-client.html` | Outil interne complet (HTML + CSS + JS inline) |
-| `index.html` | Copie de `cadrage-client.html`, servie à la racine de GitHub Pages |
+| `index.html` | Copie de `cadrage-client.html`, servie à la racine du site |
 | `client.html` | Version allégée à envoyer au client, sans notes internes |
 | `cadrage-projet-client.md` | Canevas source — spec des 8 sections |
 | `docs/plans/` | Plans d'évolution de l'outil |
@@ -78,8 +74,8 @@ Exporter le cadrage avant toute réinitialisation.
 
 ## Données client
 
-Les données saisies restent dans le navigateur. Aucun cadrage rempli ni export ne doit être commité : le dépôt est public.
+Les données saisies restent dans le navigateur. Aucun cadrage rempli ni export ne doit être commité : ils sont stockés hors dépôt (Nextcloud).
 
 ## Licence
 
-[MIT](LICENSE)
+Dépôt privé, tous droits réservés.

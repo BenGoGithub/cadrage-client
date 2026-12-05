@@ -9,7 +9,7 @@ Fichier de référence lu à chaque session.
 
 - Ne jamais commiter `.env`, `.env.*`, `*.local`.
 - Ne jamais inclure de secrets, clés API ou tokens dans le code ou les commits.
-- Ne jamais commiter de données client (cadrages remplis, exports JSON ou Markdown) : le dépôt est public.
+- Ne jamais commiter de données client (cadrages remplis, exports JSON ou Markdown) : ils sont stockés hors dépôt (Nextcloud).
 - Validation explicite requise avant toute action destructive (suppression, force-push, etc.).
 - Proposer avant d'agir — ne jamais modifier sans que Ben ait dit « go ».
 
@@ -35,7 +35,7 @@ Fichier de référence lu à chaque session.
 - **Structure** :
   - `cadrage-client.html` — outil interne complet (sections 1–8 + notes de décision)
   - `client.html` — version allégée à envoyer au client (sans notes internes)
-  - `index.html` — copie de `cadrage-client.html` servie à la racine de GitHub Pages
+  - `index.html` — copie de `cadrage-client.html` servie à la racine du site
   - `cadrage-projet-client.md` — canevas source / spec des 8 sections (seule spec de référence)
   - `docs/plans/` — plans d'évolution
   - `docs/decisions/` — décisions propres à l'outil
@@ -47,7 +47,7 @@ Fichier de référence lu à chaque session.
 ## Workflow Git
 
 - Branches : `actualisation` (staging) → `main` (prod / publication, branche par défaut)
-- GitHub Pages publie `main` : https://bengogithub.github.io/cadrage-client/
+- Dépôt privé. `main` est déployé sur `cadrage.<domaine>.fr` (domaine à choisir, cPanel Git Version Control) ; GitHub Pages n'est plus utilisé
 - Flux montant : `feat/*` | `fix/*` | `docs/*` | `chore/*` → `actualisation` → `main`
 - Fusion en squash vers `actualisation` ; Ben seul mergeur vers `main`
 - Pas de `--no-verify`, pas de force-push sans validation explicite
