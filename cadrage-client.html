@@ -771,6 +771,7 @@ const MODES = {
         ['kv',    'Échéance souhaitée', 'deadline_constraint'],
         ['kv',    'Paiement clients',   'payment'],
         ['kv',    "Pics d'activité",    'volume_perf'],
+        ['gap'],
         ['block', 'Obligations légales connues',  'legal_rgpd'],
         ['block', 'Attentes après mise en ligne', 'maintenance'],
       ],
@@ -796,7 +797,8 @@ const DATE_FIELDS = ['recueil_date', 'validated_date'];
 
 const CHECKBOX_FIELDS = ['validation_mode_signature', 'validation_mode_mail'];
 
-const MOSCOW_OPTIONS = ['Must', 'Should', 'Could', "Won't"];
+/** Empty value = priority not chosen yet (default for new rows). */
+const MOSCOW_OPTIONS = ['', 'Must', 'Should', 'Could', "Won't"];
 
 const DEFAULT_JALONS = [
   { name: 'Cadrage',           content: 'Ce document validé',                     deadline: '', validated: false },
@@ -904,7 +906,7 @@ function resetForm() {
 
 // ── MoSCoW table ──────────────────────────────────────────────────────────
 
-function appendMoscowRow(featureVal = '', priorityVal = 'Must') {
+function appendMoscowRow(featureVal = '', priorityVal = '') {
   const tr = document.createElement('tr');
 
   // Feature input
@@ -940,9 +942,9 @@ function applyPriorityStyle(sel) {
   sel.dataset.priority = sel.value;
 }
 
-/** Display label of a priority in the active mode. */
-function priorityLabel(priority) {
-  return M.priorities[priority] || priority;
+/** Display label of a priority in the active mode ('' = not chosen yet). */
+function priorityLabel(priority, emptyLabel) {
+  return priority ? (M.priorities[priority] || priority) : emptyLabel;
 }
 
 // ── Jalons table (internal mode only) ──────────────────────────────────────
@@ -1018,6 +1020,7 @@ function buildMarkdown(includeInternalNotes) {
     switch (kind) {
       case 'part':       push(`## ${label}`); break;
       case 'rule':       rule(); break;
+      case 'gap':        push(''); break;
       case 'h2':         push('', `## ${label}`, ''); break;
       case 'kv':         push(`- **${label} :** ${val(id) || '—'}`); break;
       case 'date':       push(`- **${label} :** ${fmtDate(val(id))}`); break;
@@ -1039,15 +1042,15 @@ function buildMarkdown(includeInternalNotes) {
 
   return lines.join('\n');
 
-  /** Appends the MoSCoW table. */
+  /** Appends the MoSCoW table, skipping rows without a feature. */
   function pushMoscow() {
     const col = M.priorityColumn.label;
     push(`| Fonctionnalité | ${col} |`, `|----------------|${'-'.repeat(col.length + 2)}|`);
-    const rows = readMoscowRows();
+    const rows = readMoscowRows().filter(r => r.feature.trim());
     if (rows.length === 0) {
       push('| — | — |');
     } else {
-      rows.forEach(r => push(`| ${mdCell(r.feature)} | ${priorityLabel(r.priority)} |`));
+      rows.forEach(r => push(`| ${mdCell(r.feature)} | ${priorityLabel(r.priority, 'À choisir')} |`));
     }
   }
 
@@ -1122,7 +1125,7 @@ function makeSelect(options, selected) {
   const sel = document.createElement('select');
   options.forEach(opt => {
     const o = document.createElement('option');
-    o.value = opt; o.textContent = priorityLabel(opt);
+    o.value = opt; o.textContent = priorityLabel(opt, 'à choisir');
     if (opt === selected) o.selected = true;
     sel.appendChild(o);
   });
