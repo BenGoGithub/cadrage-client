@@ -33,10 +33,10 @@ Fichier de référence lu à chaque session.
 - **Objectif** : cadrer un projet web client avant développement, réutilisable sur tous les futurs clients
 - **Stack** : HTML / CSS / JS vanilla, zéro dépendance, zéro backend, CSS et JS inline dans chaque page
 - **Structure** :
-  - `cadrage-client.html` — page unique, deux modes : outil interne complet (sections 1–8 + notes de décision) par défaut, version client avec `?mode=client` (sections 1–6, sans notes internes). Les textes propres à chaque mode sont dans la table `MODES` du script.
+  - `cadrage-client.html` — page unique, deux modes : outil interne complet (sections 1–9, liste des inconnues, notes de décision) par défaut, version client avec `?mode=client` (sections 1–7). Les textes propres à chaque mode sont dans la table `MODES` du script.
   - `index.html` — page d'accueil à deux liens (outil interne, version client)
   - `client.html` — redirection vers `cadrage-client.html?mode=client` (anciens liens envoyés aux clients)
-  - `cadrage-projet-client.md` — canevas source / spec des 9 sections, libellés interne et client (seule spec de référence ; l'outil est aligné en GT4)
+  - `cadrage-projet-client.md` — canevas source / spec des 9 sections, libellés interne et client (seule spec de référence ; l'outil suit la version 2)
   - `docs/plans/` — plans d'évolution
   - `docs/decisions/` — décisions propres à l'outil
   - `README.md` — description, usage, déploiement

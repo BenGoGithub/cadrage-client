@@ -263,6 +263,30 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 }
 .btn-del:hover { background: #fee2e2; }
 
+/* ── Question tools: example, unknown state ── */
+.q-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .15rem; }
+.field .q-tools label.q-unknown-label {
+  display: flex; align-items: center; gap: .3rem;
+  font-size: .78rem; font-weight: 500; text-transform: none; letter-spacing: 0;
+  color: var(--muted); cursor: pointer;
+}
+.q-tools input[type="checkbox"] { width: auto; cursor: pointer; accent-color: var(--c-should); }
+.q-tools .q-note { flex: 1 1 220px; width: auto; font-size: .8rem; padding: .3rem .5rem; }
+.btn-example {
+  background: none; color: var(--accent); border: 1px solid var(--border);
+  padding: .15rem .55rem; font-size: .75rem;
+}
+.btn-example:hover { background: var(--accent-light); }
+.field.is-unknown > input,
+.field.is-unknown > textarea,
+.field.is-unknown .table-wrapper { border-color: var(--c-should); background: #fffbeb; }
+
+.subheading { font-size: .85rem; font-weight: 700; margin: 1.25rem 0 .5rem; }
+.field-help { font-size: .78rem; color: var(--muted); font-style: italic; }
+.moscow-counter { font-size: .8rem; color: var(--muted); margin-top: .5rem; }
+.last-saved { font-size: .75rem; opacity: .8; margin-top: .15rem; }
+.empty-row td { color: var(--muted); font-style: italic; }
+
 /* ── Footer ── */
 .app-footer {
   text-align: center;
@@ -277,6 +301,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   .tip-card,
   .btn-add,
   .btn-del,
+  .btn-example,
   .part-divider,
   .app-footer { display: none !important; }
 
@@ -321,11 +346,13 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 
 <!-- Texts that differ between modes are set by the script from MODES. -->
 <!-- data-only="internal|client": element kept in that mode only. -->
+<!-- data-q="id": one question of the template; the script adds its example and "unknown" controls. -->
 
 <header class="app-header">
   <div>
     <h1 data-text="title"></h1>
     <p data-text="subtitle"></p>
+    <p class="last-saved" id="last_saved"></p>
   </div>
   <div class="toolbar">
     <button id="btn_export_client" class="btn-secondary" data-only="internal">⬇ Export client</button>
@@ -339,53 +366,55 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 
   <div class="tip-card" data-only="client">
     <span class="tip-icon">🎤</span>
-    <span><strong>Astuce :</strong> pas envie de taper sur votre téléphone ? Appuyez sur le bouton micro de votre clavier (Gboard, clavier iPhone…) pour dicter vos réponses à voix haute — le texte s'écrit tout seul dans les champs.</span>
+    <span><strong>Astuce :</strong> pas envie de taper sur votre téléphone ? Appuyez sur le bouton micro de votre clavier (Gboard, clavier iPhone…) pour dicter vos réponses à voix haute — le texte s'écrit tout seul dans les champs. Si vous ne connaissez pas encore une réponse, cochez « Je ne sais pas encore ».</span>
   </div>
 
   <!-- ─── PARTIE 1 ─── -->
   <div class="part-label" data-only="internal">Partie 1 — Recueil du besoin</div>
 
   <!-- §1 Contexte client -->
-  <section class="card">
+  <section class="card" data-section="1">
     <h2 data-text="s1"></h2>
+    <p class="section-help" data-only="internal">Savoir à qui l'on parle et comment le recontacter.</p>
     <div class="grid-2">
-      <div class="field">
+      <div class="field" data-q="client_name">
         <label for="client_name"></label>
-        <input type="text" id="client_name" placeholder="Ex : Gîte Les Lavandes — Marie Dupont">
+        <input type="text" id="client_name">
       </div>
-      <div class="field">
+      <div class="field" data-q="contact_name">
         <label for="contact_name"></label>
-        <input type="text" id="contact_name" placeholder="Ex : Marie Dupont, propriétaire">
+        <input type="text" id="contact_name">
       </div>
-      <div class="field">
+      <div class="field" data-q="activity_sector">
         <label for="activity_sector"></label>
-        <input type="text" id="activity_sector" placeholder="Ex : Location saisonnière, gîte rural">
+        <input type="text" id="activity_sector">
       </div>
       <div class="field" data-only="internal">
         <label for="recueil_date">Date du recueil</label>
         <input type="date" id="recueil_date">
       </div>
     </div>
+    <!-- Preferred contact field: hidden until the retention period (decision D6) is set. -->
   </section>
 
   <!-- §2 Situation actuelle -->
-  <section class="card">
+  <section class="card" data-section="2">
     <h2 data-text="s2"></h2>
     <p class="section-help" data-text="s2_help"></p>
     <div class="grid-2">
-      <div class="field">
+      <div class="field" data-q="current_management">
         <label for="current_management"></label>
         <textarea id="current_management"></textarea>
       </div>
-      <div class="field">
+      <div class="field" data-q="existing_tools">
         <label for="existing_tools"></label>
         <textarea id="existing_tools"></textarea>
       </div>
-      <div class="field">
+      <div class="field" data-q="volume">
         <label for="volume"></label>
-        <input type="text" id="volume" placeholder="Ex : 30 réservations par mois en haute saison">
+        <input type="text" id="volume">
       </div>
-      <div class="field">
+      <div class="field" data-q="online_presence">
         <label for="online_presence"></label>
         <input type="text" id="online_presence">
       </div>
@@ -393,23 +422,23 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   </section>
 
   <!-- §3 Problèmes & objectifs -->
-  <section class="card">
+  <section class="card" data-section="3">
     <h2 data-text="s3"></h2>
     <p class="section-help" data-text="s3_help"></p>
     <div class="grid-2">
-      <div class="field">
+      <div class="field" data-q="frustrations">
         <label for="frustrations"></label>
         <textarea id="frustrations"></textarea>
       </div>
-      <div class="field">
+      <div class="field" data-q="status_quo">
         <label for="status_quo"></label>
         <textarea id="status_quo"></textarea>
       </div>
-      <div class="field">
+      <div class="field" data-q="success">
         <label for="success"></label>
         <textarea id="success"></textarea>
       </div>
-      <div class="field">
+      <div class="field" data-q="priority_1">
         <label for="priority_1"></label>
         <textarea id="priority_1"></textarea>
       </div>
@@ -417,22 +446,26 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   </section>
 
   <!-- §4 Utilisateurs & parcours -->
-  <section class="card">
+  <section class="card" data-section="4">
     <h2 data-text="s4"></h2>
     <p class="section-help" data-only="internal">Structure le futur découpage fonctionnel.</p>
     <div class="grid-2">
-      <div class="field">
+      <div class="field" data-q="users">
         <label for="users"></label>
         <input type="text" id="users">
       </div>
-      <div class="field">
+      <div class="field" data-q="special_cases">
         <label for="special_cases"></label>
         <textarea id="special_cases"></textarea>
       </div>
     </div>
-    <div class="field" style="margin-top:1rem">
+    <div class="field" data-q="booking_flow" style="margin-top:1rem">
       <label for="booking_flow"></label>
       <textarea id="booking_flow" style="min-height:96px"></textarea>
+    </div>
+    <div class="field" data-q="user_documents" style="margin-top:1rem">
+      <label for="user_documents"></label>
+      <input type="text" id="user_documents">
     </div>
   </section>
 
@@ -441,7 +474,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   <div class="part-label" data-only="internal">Partie 2 — Cadrage du périmètre</div>
 
   <!-- §5 MoSCoW -->
-  <section class="card">
+  <section class="card" data-section="5">
     <h2 data-text="s5"></h2>
     <p class="section-help" data-text="s5_help"></p>
     <div class="moscow-legend" id="moscow_legend"></div>
@@ -449,53 +482,124 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
       <table>
         <thead>
           <tr>
-            <th>Fonctionnalité</th>
+            <th>Besoin</th>
+            <th style="width:200px">Type</th>
             <th id="moscow_priority_th"></th>
+            <th data-only="internal">Pourquoi</th>
+            <th data-only="internal" style="width:150px">Source</th>
+            <th data-only="internal">Précision</th>
             <th style="width:36px"></th>
           </tr>
         </thead>
         <tbody id="moscow_tbody"></tbody>
       </table>
     </div>
-    <button id="btn_add_moscow" class="btn-add">+ Ajouter une fonctionnalité</button>
+    <p class="moscow-counter" id="moscow_counter"></p>
+    <button id="btn_add_moscow" class="btn-add">+ Ajouter un besoin</button>
   </section>
 
   <!-- §6 Contraintes -->
-  <section class="card">
+  <section class="card" data-section="6">
     <h2 data-text="s6"></h2>
     <p class="section-help" data-text="s6_help"></p>
-    <div class="grid-2">
-      <div class="field">
-        <label for="budget"></label>
-        <input type="text" id="budget">
+
+    <div class="field" data-q="budget">
+      <label data-label="budget"></label>
+      <p class="field-help" data-text="budget_help"></p>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Poste</th><th>Minimum</th><th>Maximum</th><th style="width:100px">HT / TTC</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mise en place (une fois)</td>
+              <td><input type="text" id="budget_setup_min" placeholder="Ex : 600 €"></td>
+              <td><input type="text" id="budget_setup_max" placeholder="Ex : 900 €"></td>
+              <td><select id="budget_setup_tax"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
+            </tr>
+            <tr>
+              <td>Récurrent
+                <select id="budget_recurring_period"><option value="">période ?</option><option>par mois</option><option>par an</option></select>
+              </td>
+              <td><input type="text" id="budget_recurring_min" placeholder="Ex : 15 €"></td>
+              <td><input type="text" id="budget_recurring_max" placeholder="Ex : 30 €"></td>
+              <td><select id="budget_recurring_tax"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="field">
+    </div>
+    <div class="grid-2" style="margin-top:1rem">
+      <div class="field" data-q="budget_notes">
+        <label for="budget_notes"></label>
+        <textarea id="budget_notes"></textarea>
+      </div>
+      <div class="field" data-q="budget_scope">
+        <label for="budget_scope"></label>
+        <textarea id="budget_scope"></textarea>
+      </div>
+    </div>
+
+    <h3 class="subheading" data-text="deadline_heading"></h3>
+    <div class="grid-2">
+      <div class="field" data-q="deadline_constraint">
         <label for="deadline_constraint"></label>
         <input type="text" id="deadline_constraint">
       </div>
-      <div class="field">
+      <div class="field" data-q="deadline_reason">
+        <label for="deadline_reason"></label>
+        <input type="text" id="deadline_reason">
+      </div>
+      <div class="field" data-q="deadline_limit">
+        <label for="deadline_limit"></label>
+        <input type="text" id="deadline_limit">
+      </div>
+    </div>
+
+    <h3 class="subheading" data-text="other_heading"></h3>
+    <div class="grid-2">
+      <div class="field" data-q="payment">
         <label for="payment"></label>
         <input type="text" id="payment">
       </div>
-      <div class="field">
+      <div class="field" data-q="volume_perf">
         <label for="volume_perf"></label>
         <input type="text" id="volume_perf">
       </div>
-      <div class="field">
-        <label for="legal_rgpd"></label>
-        <textarea id="legal_rgpd"></textarea>
+    </div>
+    <div class="field" data-q="legal_rgpd" style="margin-top:1rem">
+      <label for="legal_rgpd"></label>
+      <textarea id="legal_rgpd"></textarea>
+    </div>
+  </section>
+
+  <!-- §7 Après la mise en ligne -->
+  <section class="card" data-section="7">
+    <h2 data-text="s7"></h2>
+    <p class="section-help" data-text="s7_help"></p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr id="after_head"></tr></thead>
+        <tbody id="after_tbody"></tbody>
+      </table>
+    </div>
+    <div class="grid-2" style="margin-top:1rem">
+      <div class="field" data-q="after_other">
+        <label for="after_other"></label>
+        <textarea id="after_other"></textarea>
       </div>
-      <div class="field">
-        <label for="maintenance"></label>
-        <textarea id="maintenance"></textarea>
+      <div class="field" data-q="after_self">
+        <label for="after_self"></label>
+        <textarea id="after_self"></textarea>
       </div>
     </div>
   </section>
 
-  <!-- §7 Jalons -->
+  <!-- §8 Jalons -->
   <section class="card" data-only="internal">
-    <h2>7. Livrables &amp; jalons</h2>
-    <p class="section-help">Étapes livrables testables — jalonnent ce qui est démontrable en soutenance.</p>
+    <h2>8. Livrables &amp; jalons</h2>
+    <p class="section-help">Étapes livrables testables, qui jalonnent ce qui est démontrable.</p>
     <div class="table-wrapper">
       <table>
         <thead>
@@ -513,9 +617,9 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
     <button id="btn_add_jalon" class="btn-add">+ Ajouter un jalon</button>
   </section>
 
-  <!-- §8 Validation -->
+  <!-- §9 Validation -->
   <section class="card" data-only="internal">
-    <h2>8. Validation</h2>
+    <h2>9. Validation</h2>
     <p class="section-help">Un accord écrit couvre les deux parties.</p>
     <div class="grid-2">
       <div class="field">
@@ -534,17 +638,49 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
         </div>
       </div>
     </div>
-    <p class="amendment-note">Toute demande hors périmètre fera l'objet d'un avenant ou sera traitée en phase ultérieure.</p>
+    <p class="amendment-note">Inconnues restantes : reprises de la liste des inconnues ci-dessous, avec qui les lève et quand. Toute demande hors périmètre fera l'objet d'un avenant ou sera traitée en phase ultérieure.</p>
   </section>
 
-  <!-- Notes internes -->
-  <section class="card-internal" data-only="internal">
-    <h2>Notes de décision <span class="internal-badge">Interne · Soutenance</span></h2>
-    <p class="section-help">Exclu de l'export client — choix techniques, justifications, argumentaire soutenance CDA.</p>
-    <div class="field">
-      <textarea id="internal_notes" style="min-height:130px"
-        placeholder="Ex : WordPress + WooCommerce pour réduire le coût de maintenance. Stripe retenu (API REST, webhooks). Architecture headless écartée — compétences client insuffisantes. Points soutenance : gestion des conflits de disponibilité, sécurité paiement, RGPD…"></textarea>
+  <!-- Liste des inconnues -->
+  <section class="card" data-only="internal">
+    <h2>Liste des inconnues</h2>
+    <p class="section-help">Générée à partir des réponses « à confirmer ». Reprise dans l'export client et l'export complet.</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:70px">Section</th>
+            <th>Question</th>
+            <th>Précision</th>
+            <th style="width:170px">Qui la lève</th>
+            <th style="width:150px">Pour quand</th>
+          </tr>
+        </thead>
+        <tbody id="unknowns_tbody"></tbody>
+      </table>
     </div>
+  </section>
+
+  <!-- Notes de décision -->
+  <section class="card-internal" data-only="internal">
+    <h2>Notes de décision <span class="internal-badge">Interne</span></h2>
+    <p class="section-help">Exclu de l'export client. Une entrée par choix structurant du projet client. Raison : preuve ou source, sinon « inconnu ».</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:135px">Date</th>
+            <th>Décision</th>
+            <th>Raison</th>
+            <th>Source</th>
+            <th>À revoir si</th>
+            <th style="width:36px"></th>
+          </tr>
+        </thead>
+        <tbody id="decisions_tbody"></tbody>
+      </table>
+    </div>
+    <button id="btn_add_decision" class="btn-add">+ Ajouter une décision</button>
   </section>
 
 </main>
@@ -557,14 +693,19 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 // ── Modes ──────────────────────────────────────────────────────────────────
 // Every text that differs between the internal tool and the client version
 // lives here. Shared logic below reads the active mode only through `M`.
+// Structure and wording follow cadrage-projet-client.md (template version 2).
 
 const MODES = {
   internal: {
     storageKey: 'cadrage_client_v1',
     resetConfirm: 'Réinitialiser le formulaire ? Toutes les données saisies seront perdues.',
-    featurePlaceholder: 'Ex : Consulter le bien et les disponibilités',
+    unknownLabel: 'À confirmer',
+    notePlaceholder: 'Précision (ex : à vérifier auprès du comptable)',
+    featurePlaceholder: 'Ex : Formulaire de demande',
     priorityColumn: { label: 'Priorité', width: '150px' },
     priorities: { 'Must': 'Must', 'Should': 'Should', 'Could': 'Could', "Won't": "Won't" },
+    types: { 'Fonctionnalité': 'Fonctionnalité', 'Service': 'Service' },
+    afterColumns: ['Tâche', 'Client', 'Prestataire', 'Tiers', 'À confirmer'],
     legend: {
       'Must':   "sans ça le projet n'a pas de sens",
       'Should': 'important mais contournable',
@@ -581,10 +722,15 @@ const MODES = {
       s3: '3. Problèmes & objectifs',
       s3_help: 'La demande cache un besoin — on cible le besoin.',
       s4: '4. Utilisateurs & parcours',
-      s5: '5. Périmètre fonctionnel (MoSCoW)',
-      s5_help: "Transforme une liste de souhaits en périmètre tenable — le Won't protège autant que le Must.",
+      s5: '5. Périmètre (MoSCoW)',
+      s5_help: "Transforme une liste de souhaits en périmètre tenable ; le Won't protège autant que le Must. Fonctionnalité : ce que le produit fait ; Service : ce que quelqu'un fait pour le client. Avant de valider : relire les sections 2 à 4 et reporter ici tout besoin cité en texte libre.",
       s6: '6. Contraintes & exigences non-fonctionnelles',
       s6_help: 'Choix techniques structurants et obligations légales.',
+      budget_help: 'Un budget de cadrage est une indication, pas un devis.',
+      deadline_heading: 'Échéance',
+      other_heading: 'Autres contraintes',
+      s7: '7. Après la mise en ligne : qui fait quoi',
+      s7_help: "« Je ne veux rien gérer » est un besoin : chaque tâche non prise par le client devient un service à chiffrer.",
       footer: 'Outil de cadrage projet client · Données sauvegardées localement · Zéro serveur, zéro tracking',
     },
     labels: {
@@ -593,39 +739,27 @@ const MODES = {
       activity_sector:     'Activité / secteur',
       current_management:  "Comment gère-t-il aujourd'hui ?",
       existing_tools:      'Quels outils déjà ?',
-      volume:              'Volume estimé',
+      volume:              'Quel volume ?',
       online_presence:     'Présence en ligne existante ?',
       frustrations:        "Qu'est-ce qui frustre ?",
       status_quo:          'Que se passe-t-il si rien ne change ?',
       success:             'À quoi ressemble le succès ?',
-      priority_1:          'Priorité n°1',
+      priority_1:          'Priorité n°1 ?',
       users:               'Qui sont les utilisateurs ?',
       special_cases:       'Cas particuliers ?',
-      booking_flow:        "Déroulement d'une réservation réussie (étape par étape)",
+      booking_flow:        'Parcours réussi, étape par étape',
+      user_documents:      'Documents à remettre aux utilisateurs ?',
       budget:              'Budget',
-      deadline_constraint: 'Délais',
-      payment:             'Paiement',
-      volume_perf:         'Volumétrie / performance',
-      legal_rgpd:          'Légal / RGPD',
-      maintenance:         'Maintenance',
-    },
-    placeholders: {
-      current_management:  'Ex : Réservations par téléphone, SMS, cahier papier',
-      existing_tools:      'Ex : Agenda Google, Excel, rien',
-      online_presence:     'Ex : Page Facebook mais pas de site',
-      frustrations:        'Ex : Appels le week-end, doubles réservations, relances manuelles',
-      status_quo:          'Ex : Perte de temps, erreurs de planning, image peu professionnelle',
-      success:             'Ex : Je ne gère plus aucun appel, je remplis 80 % des week-ends',
-      priority_1:          "Ex : Automatiser les réservations en ligne avec paiement d'acompte",
-      users:               'Ex : Visiteurs (info), clients (réservation), propriétaire (gestion)',
-      special_cases:       'Ex : Acompte 30 %, annulation 48h, caution 500 €, remise séjour long',
-      booking_flow:        "Ex : 1. Client visite le site → 2. Vérifie les disponibilités → 3. Remplit le formulaire → 4. Paie l'acompte → 5. Reçoit la confirmation par e-mail → 6. Propriétaire notifié",
-      budget:              'Ex : < 30 €/mois tout compris',
-      deadline_constraint: 'Ex : Mise en ligne avant le 1er juillet',
-      payment:             'Ex : Stripe, acompte 30 %',
-      volume_perf:         'Ex : Pic juillet-août, ~500 visites/mois',
-      legal_rgpd:          'Ex : CGV à rédiger, politique cookies, mentions légales obligatoires',
-      maintenance:         'Ex : Formation 2h, documentation, 3 mois de support inclus',
+      budget_notes:        'Précisions sur le budget (pas de repère, variantes)',
+      budget_scope:        'Ce que le budget couvre ou non (hébergement, domaine, services tiers, maintenance)',
+      deadline_constraint: 'Date souhaitée',
+      deadline_reason:     'Pourquoi cette date',
+      deadline_limit:      "Date limite d'intérêt",
+      payment:             'Paiement : en ligne / hors ligne / les deux, acompte',
+      volume_perf:         'Volumétrie / performance : pics, période de l\'année',
+      legal_rgpd:          "Légal / RGPD : données personnelles, mentions légales, CGV/CGU, obligations de l'activité (déclarations, numéros, taxes, assurances)",
+      after_other:         'Autre tâche citée par le client',
+      after_self:          'Ce que le client veut pouvoir faire seul',
     },
     // Markdown export: [kind, label, fieldId]
     md: {
@@ -642,7 +776,7 @@ const MODES = {
         ['h2',    '2. Situation actuelle'],
         ['block', "Comment gère-t-il aujourd'hui ?", 'current_management'],
         ['block', 'Quels outils déjà ?',             'existing_tools'],
-        ['block', 'Volume estimé',                   'volume'],
+        ['block', 'Volume',                          'volume'],
         ['block', 'Présence en ligne existante',     'online_presence'],
         ['h2',    '3. Problèmes & objectifs'],
         ['block', 'Ce qui frustre',               'frustrations'],
@@ -650,25 +784,37 @@ const MODES = {
         ['block', 'À quoi ressemble le succès ?', 'success'],
         ['block', 'Priorité n°1',                 'priority_1'],
         ['h2',    '4. Utilisateurs & parcours'],
-        ['block', 'Qui sont les utilisateurs ?',            'users'],
-        ['block', "Déroulement d'une réservation réussie", 'booking_flow'],
-        ['block', 'Cas particuliers',                       'special_cases'],
+        ['block', 'Qui sont les utilisateurs ?',             'users'],
+        ['block', 'Parcours réussi, étape par étape',        'booking_flow'],
+        ['block', 'Cas particuliers',                        'special_cases'],
+        ['block', 'Documents à remettre aux utilisateurs',   'user_documents'],
         ['rule'],
         ['part',  'PARTIE 2 — CADRAGE DU PÉRIMÈTRE'],
-        ['h2',    '5. Périmètre fonctionnel (MoSCoW)'],
+        ['h2',    '5. Périmètre (MoSCoW)'],
         ['moscow'],
         ['h2',    '6. Contraintes & exigences non-fonctionnelles'],
-        ['kv',    'Budget',                   'budget'],
-        ['kv',    'Délais',                   'deadline_constraint'],
+        ['budget', 'Budget'],
+        ['kv',    'Précisions sur le budget', 'budget_notes'],
+        ['kv',    'Ce que le budget couvre',  'budget_scope'],
+        ['kv',    'Date souhaitée',           'deadline_constraint'],
+        ['kv',    'Pourquoi cette date',      'deadline_reason'],
+        ['kv',    "Date limite d'intérêt",    'deadline_limit'],
         ['kv',    'Paiement',                 'payment'],
-        ['kv',    'Légal / RGPD',             'legal_rgpd'],
-        ['kv',    'Maintenance',              'maintenance'],
         ['kv',    'Volumétrie / performance', 'volume_perf'],
-        ['h2',    '7. Livrables & jalons'],
+        ['gap'],
+        ['block', 'Légal / RGPD',             'legal_rgpd'],
+        ['h2',    '7. Après la mise en ligne : qui fait quoi'],
+        ['after'],
+        ['kv',    'Autre tâche',                     'after_other'],
+        ['kv',    'Ce que le client veut faire seul', 'after_self'],
+        ['services', 'Services demandés'],
+        ['h2',    '8. Livrables & jalons'],
         ['jalons'],
-        ['h2',    '8. Validation'],
+        ['h2',    '9. Validation'],
         ['date',  'Périmètre validé le', 'validated_date'],
         ['validation'],
+        ['rule'],
+        ['unknowns', 'Liste des inconnues'],
       ],
     },
   },
@@ -676,9 +822,13 @@ const MODES = {
   client: {
     storageKey: 'cadrage_client_autonome_v1',
     resetConfirm: 'Recommencer à zéro ? Toutes vos réponses seront effacées.',
-    featurePlaceholder: 'Ex : Pouvoir consulter les disponibilités en ligne',
-    priorityColumn: { label: 'Importance', width: '160px' },
+    unknownLabel: 'Je ne sais pas encore',
+    notePlaceholder: 'Une précision ? (ex : à vérifier auprès du comptable)',
+    featurePlaceholder: 'Ex : Pouvoir faire une demande en ligne',
+    priorityColumn: { label: 'Importance', width: '170px' },
     priorities: { 'Must': 'Indispensable', 'Should': 'Important', 'Could': 'Bonus', "Won't": 'Pas maintenant' },
+    types: { 'Fonctionnalité': 'Une fonctionnalité du site', 'Service': 'Un service de votre prestataire' },
+    afterColumns: ['Tâche', 'Vous', 'Votre prestataire', 'Une autre personne', 'Je ne sais pas encore'],
     legend: {
       'Must':   'sans ça, ça ne vaut pas le coup',
       'Should': "ça compte beaucoup, mais on peut s'en passer au début",
@@ -696,9 +846,14 @@ const MODES = {
       s3_help: "N'hésitez pas à être franc — c'est ce qui nous permettra de viser juste.",
       s4: '4. Qui va utiliser ça, et comment ?',
       s5: '5. Ce qui est important pour vous',
-      s5_help: 'Listez les fonctionnalités auxquelles vous pensez, et indiquez à quel point chacune compte pour vous.',
+      s5_help: 'Listez ce dont vous avez besoin, une fonctionnalité du site ou un service de votre prestataire (rédaction, formation, suivi…), et indiquez à quel point chacun compte pour vous.',
       s6: '6. Vos contraintes',
       s6_help: 'Tout ce qui peut influencer nos choix : budget, délais, obligations…',
+      budget_help: "C'est une indication, pas un devis : un ordre de grandeur suffit.",
+      deadline_heading: 'Avez-vous une échéance en tête ?',
+      other_heading: 'Autres contraintes',
+      s7: '7. Après la mise en ligne',
+      s7_help: "Une fois le site en ligne, qui s'occupe de quoi ?",
       footer: 'Vos réponses restent sur votre appareil — rien n\'est envoyé sur un serveur · Téléchargez-les puis partagez le fichier avec nous',
     },
     labels: {
@@ -716,30 +871,18 @@ const MODES = {
       users:               'Qui utilisera ce projet ?',
       special_cases:       'Y a-t-il des cas particuliers à prévoir ?',
       booking_flow:        'Racontez-nous le déroulement idéal, étape par étape',
+      user_documents:      'Faut-il remettre des documents ou informations à vos clients ?',
       budget:              'Quel budget envisagez-vous ?',
-      deadline_constraint: 'Avez-vous une échéance en tête ?',
+      budget_notes:        'Des précisions sur le budget ? (pas de repère, plusieurs formules possibles…)',
+      budget_scope:        'Que doit couvrir ce budget ? (hébergement, nom de domaine, services, maintenance…)',
+      deadline_constraint: 'Pour quand aimeriez-vous que ce soit prêt ?',
+      deadline_reason:     'Pourquoi cette date ?',
+      deadline_limit:      "Après quelle date le projet n'aurait-il plus d'intérêt ?",
       payment:             'Comment vos clients paieront-ils ?',
       volume_perf:         "À quels pics d'activité faut-il s'attendre ?",
       legal_rgpd:          'Avez-vous des obligations légales connues ?',
-      maintenance:         'Et après la mise en ligne ?',
-    },
-    placeholders: {
-      current_management:  'Ex : Je gère mes réservations par téléphone, SMS, cahier papier',
-      existing_tools:      'Ex : Agenda Google, Excel, ou rien du tout',
-      online_presence:     'Ex : Une page Facebook, mais pas de site',
-      frustrations:        'Ex : Les appels le week-end, les doubles réservations, les relances à faire à la main',
-      status_quo:          'Ex : Je continue à perdre du temps, je fais des erreurs de planning',
-      success:             'Ex : Je ne gère plus aucun appel, mes week-ends sont remplis à 80 %',
-      priority_1:          'Ex : Pouvoir prendre des réservations en ligne avec acompte',
-      users:               'Ex : Visiteurs (infos), clients (réservation), moi (gestion)',
-      special_cases:       "Ex : Acompte de 30 %, annulation possible jusqu'à 48h avant, caution de 500 €",
-      booking_flow:        "Ex : 1. La personne visite le site → 2. Elle regarde les disponibilités → 3. Elle remplit le formulaire → 4. Elle paie l'acompte → 5. Elle reçoit une confirmation par e-mail → 6. Je suis prévenu(e)",
-      budget:              'Ex : Moins de 30 €/mois tout compris',
-      deadline_constraint: 'Ex : Je voudrais que ce soit en ligne avant le 1er juillet',
-      payment:             'Ex : Carte bancaire, acompte de 30 %',
-      volume_perf:         'Ex : Beaucoup de visites en juillet-août',
-      legal_rgpd:          "Ex : Je ne sais pas trop ce qu'il faut prévoir niveau mentions légales / données personnelles",
-      maintenance:         "Ex : J'aimerais pouvoir modifier le contenu moi-même, être accompagné(e) au début",
+      after_other:         'Autre chose à prévoir ?',
+      after_self:          "Qu'aimeriez-vous pouvoir faire vous-même ?",
     },
     md: {
       title:    'Cadrage de projet',
@@ -753,7 +896,7 @@ const MODES = {
         ['h2',    "2. Comment ça se passe aujourd'hui"],
         ['block', "Comment je gère ça aujourd'hui", 'current_management'],
         ['block', 'Outils déjà utilisés',           'existing_tools'],
-        ['block', 'Volume estimé',                  'volume'],
+        ['block', 'Volume',                         'volume'],
         ['block', 'Présence en ligne existante',    'online_presence'],
         ['h2',    "3. Ce que j'attends"],
         ['block', 'Ce qui prend du temps / agace',     'frustrations'],
@@ -764,16 +907,27 @@ const MODES = {
         ['block', 'Qui utilisera le projet',             'users'],
         ['block', 'Déroulement idéal (étape par étape)', 'booking_flow'],
         ['block', 'Cas particuliers',                    'special_cases'],
+        ['block', 'Documents à remettre aux clients',    'user_documents'],
         ['h2',    '5. Ce qui est important pour moi'],
         ['moscow'],
         ['h2',    '6. Contraintes'],
-        ['kv',    'Budget envisagé',    'budget'],
-        ['kv',    'Échéance souhaitée', 'deadline_constraint'],
-        ['kv',    'Paiement clients',   'payment'],
-        ['kv',    "Pics d'activité",    'volume_perf'],
+        ['budget', 'Budget envisagé'],
+        ['kv',    'Précisions sur le budget', 'budget_notes'],
+        ['kv',    'Ce que le budget couvre',  'budget_scope'],
+        ['kv',    'Échéance souhaitée',       'deadline_constraint'],
+        ['kv',    'Pourquoi cette date',      'deadline_reason'],
+        ['kv',    "Date limite d'intérêt",    'deadline_limit'],
+        ['kv',    'Paiement clients',         'payment'],
+        ['kv',    "Pics d'activité",          'volume_perf'],
         ['gap'],
-        ['block', 'Obligations légales connues',  'legal_rgpd'],
-        ['block', 'Attentes après mise en ligne', 'maintenance'],
+        ['block', 'Obligations légales connues', 'legal_rgpd'],
+        ['h2',    '7. Après la mise en ligne'],
+        ['after'],
+        ['kv',    'Autre chose à prévoir',        'after_other'],
+        ['kv',    'Ce que je veux faire moi-même', 'after_self'],
+        ['services', 'Services demandés'],
+        ['rule'],
+        ['unknowns', 'Ce qui reste à confirmer'],
       ],
     },
   },
@@ -784,32 +938,83 @@ const M    = MODES[MODE];
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
+/** Generic examples of the template, shared by both modes (placeholder + "Reprendre l'exemple"). */
+const EXAMPLES = {
+  client_name:         'Atelier Exemple',
+  contact_name:        'Prénom Nom, gérant(e)',
+  activity_sector:     'Commerce de proximité',
+  current_management:  'Demandes reçues par téléphone et par e-mail, suivi sur un carnet',
+  existing_tools:      'Agenda en ligne, tableur, ou rien',
+  volume:              'Une dizaine de demandes par semaine, plus en été',
+  online_presence:     'Une page sur un réseau social, pas de site',
+  frustrations:        'Répondre dix fois aux mêmes questions, les relances à la main',
+  status_quo:          'Je perds du temps et des demandes',
+  success:             'Je ne réponds plus aux mêmes questions ; les demandes arrivent complètes',
+  priority_1:          'Recevoir les demandes en ligne',
+  users:               "Visiteurs qui s'informent, clients qui font une demande, moi qui traite",
+  booking_flow:        "1. Le visiteur consulte l'offre → 2. il remplit une demande → 3. il reçoit un accusé de réception → 4. je suis prévenu(e) et je réponds",
+  special_cases:       'Annulation, demande incomplète, paiement partiel',
+  user_documents:      "Notice, conditions, plan d'accès",
+  budget_notes:        'Moins à la création si le mensuel est plus élevé',
+  deadline_constraint: 'Avant la fin du trimestre',
+  deadline_reason:     "Début de la période d'activité, salon professionnel, fin d'un contrat existant",
+  deadline_limit:      'Aucune',
+  payment:             'Virement, acompte de 30 %',
+  volume_perf:         'Plus de visites au printemps',
+};
+
+/** The template's example for legal duties is the unknown state itself: placeholder only, no copy. */
+const LEGAL_PLACEHOLDER = 'Ex : Je ne sais pas encore';
+
+const BUDGET_FIELDS = [
+  'budget_setup_min', 'budget_setup_max', 'budget_setup_tax',
+  'budget_recurring_period', 'budget_recurring_min', 'budget_recurring_max', 'budget_recurring_tax',
+];
+
 const SIMPLE_FIELDS = [
   'client_name', 'contact_name', 'activity_sector',
   'current_management', 'existing_tools', 'volume', 'online_presence',
   'frustrations', 'status_quo', 'success', 'priority_1',
-  'users', 'booking_flow', 'special_cases',
-  'budget', 'deadline_constraint', 'payment', 'legal_rgpd', 'maintenance', 'volume_perf',
-  'internal_notes'
+  'users', 'booking_flow', 'special_cases', 'user_documents',
+  ...BUDGET_FIELDS, 'budget_notes', 'budget_scope',
+  'deadline_constraint', 'deadline_reason', 'deadline_limit',
+  'payment', 'volume_perf', 'legal_rgpd',
+  'after_other', 'after_self',
 ];
 
 const DATE_FIELDS = ['recueil_date', 'validated_date'];
 
 const CHECKBOX_FIELDS = ['validation_mode_signature', 'validation_mode_mail'];
 
-/** Empty value = priority not chosen yet (default for new rows). */
+/** Empty value = priority not chosen yet, exported as "to be confirmed". */
 const MOSCOW_OPTIONS = ['', 'Must', 'Should', 'Could', "Won't"];
+const MOSCOW_TYPES   = ['Fonctionnalité', 'Service'];
+const MOSCOW_SOURCES = ['', 'Entretien', 'Document fourni', 'Déduction du prestataire', 'Décision commune'];
+
+/** Tasks after go-live (§7); each can be assigned to several parties. */
+const AFTER_TASKS = [
+  { key: 'support',  label: 'Répondre aux utilisateurs (questions, demandes)' },
+  { key: 'content',  label: 'Mettre à jour le contenu (textes, photos, tarifs)' },
+  { key: 'comms',    label: 'Communication, publicité, réseaux sociaux' },
+  { key: 'updates',  label: 'Mises à jour techniques et sécurité' },
+  { key: 'renewals', label: 'Sauvegardes et renouvellements (domaine, hébergement)' },
+  { key: 'training', label: 'Formation et accompagnement au démarrage' },
+];
+const AFTER_PARTIES = ['client', 'provider', 'third', 'unknown'];
 
 const DEFAULT_JALONS = [
-  { name: 'Cadrage',           content: 'Ce document validé',                     deadline: '', validated: false },
-  { name: 'Maquettes / Specs', content: 'Wireframes et cahier des charges',        deadline: '', validated: false },
-  { name: 'MVP',               content: 'Fonctionnalités Must livrées',            deadline: '', validated: false },
-  { name: 'Version livrable',  content: 'Must + Should livrés',                   deadline: '', validated: false },
-  { name: 'Phase 2',           content: 'Could / Won\'t reportés',                deadline: '', validated: false },
+  { name: 'Cadrage',           content: 'Ce document validé',               deadline: '', validated: false },
+  { name: 'Maquettes / Specs', content: 'Wireframes et cahier des charges', deadline: '', validated: false },
+  { name: 'MVP',               content: 'Besoins Must livrés',              deadline: '', validated: false },
+  { name: 'Version livrable',  content: 'Must + Should livrés',             deadline: '', validated: false },
+  { name: 'Phase 2',           content: 'Could / Won\'t reportés',          deadline: '', validated: false },
 ];
 
 /** Field lists restricted to the elements kept in the active mode (set by applyMode). */
-let simpleFields = [], dateFields = [], checkboxFields = [], hasJalons = false;
+let simpleFields = [], dateFields = [], checkboxFields = [], hasInternalCards = false;
+
+/** "Who / when" of each unknown, keyed by question id or "after:<task>" (internal mode). */
+let unknownMeta = {};
 
 let _saveTimer = null;
 
@@ -822,8 +1027,9 @@ function applyMode() {
   });
   document.title = M.text.title;
   document.querySelectorAll('[data-text]').forEach(el => { el.textContent = M.text[el.dataset.text]; });
-  Object.entries(M.labels).forEach(([id, text]) => { document.querySelector(`label[for="${id}"]`).textContent = text; });
-  Object.entries(M.placeholders).forEach(([id, text]) => { field(id).placeholder = text; });
+  Object.entries(M.labels).forEach(([id, text]) => {
+    document.querySelector(`label[for="${id}"], [data-label="${id}"]`).textContent = text;
+  });
 
   const th = field('moscow_priority_th');
   th.textContent = M.priorityColumn.label;
@@ -837,11 +1043,166 @@ function applyMode() {
     legend.append(i ? ' · ' : '', span, ` = ${meaning}`);
   });
 
+  buildAfterTable();
+  document.querySelectorAll('[data-q]').forEach(decorateQuestion);
+
   const present = ids => ids.filter(id => field(id));
   simpleFields   = present(SIMPLE_FIELDS);
   dateFields     = present(DATE_FIELDS);
   checkboxFields = present(CHECKBOX_FIELDS);
-  hasJalons      = !!field('jalons_tbody');
+  hasInternalCards      = !!field('jalons_tbody');
+}
+
+/**
+ * Adds the shared controls of a question: example placeholder, "Reprendre l'exemple"
+ * button, "unknown" checkbox and its optional note.
+ */
+function decorateQuestion(box) {
+  const id     = box.dataset.q;
+  const input  = field(id);
+  const tools  = document.createElement('div');
+  tools.className = 'q-tools';
+
+  if (input && EXAMPLES[id]) {
+    input.placeholder = `Ex : ${EXAMPLES[id]}`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-example';
+    btn.textContent = "Reprendre l'exemple";
+    btn.addEventListener('click', () => copyExample(id));
+    tools.appendChild(btn);
+  }
+  if (id === 'legal_rgpd') input.placeholder = LEGAL_PLACEHOLDER;
+
+  const label = document.createElement('label');
+  label.className = 'q-unknown-label';
+  const chk = document.createElement('input');
+  chk.type = 'checkbox';
+  chk.className = 'q-unknown';
+  label.append(chk, M.unknownLabel);
+
+  const note = makeInput('text', '', M.notePlaceholder);
+  note.className = 'q-note';
+  note.hidden = true;
+
+  chk.addEventListener('change', () => { syncUnknown(box); refreshUnknowns(); scheduleSave(); });
+  note.addEventListener('input', () => { refreshUnknowns(); scheduleSave(); });
+
+  tools.append(label, note);
+  box.appendChild(tools);
+}
+
+/** Copies the example into the answer, asking first if an answer is already there. */
+function copyExample(id) {
+  const input = field(id);
+  if (input.value.trim() && !confirm('Remplacer la réponse actuelle par l\'exemple ?')) return;
+  input.value = EXAMPLES[id];
+  input.focus();
+  scheduleSave();
+}
+
+function syncUnknown(box) {
+  const unknown = box.querySelector('.q-unknown').checked;
+  box.classList.toggle('is-unknown', unknown);
+  box.querySelector('.q-note').hidden = !unknown;
+}
+
+// ── Question states ────────────────────────────────────────────────────────
+// A question is "répondu" (text present), "à confirmer" (unknown box ticked)
+// or "vide" (neither). Unknown wins over a partial answer.
+
+function questionBox(id) { return document.querySelector(`[data-q="${id}"]`); }
+
+function readStates() {
+  const states = {};
+  document.querySelectorAll('[data-q]').forEach(box => {
+    const unknown = box.querySelector('.q-unknown').checked;
+    const note    = box.querySelector('.q-note').value;
+    if (unknown || note) states[box.dataset.q] = { unknown, note };
+  });
+  return states;
+}
+
+function writeStates(states) {
+  document.querySelectorAll('[data-q]').forEach(box => {
+    const s = states[box.dataset.q] || { unknown: false, note: '' };
+    box.querySelector('.q-unknown').checked = !!s.unknown;
+    box.querySelector('.q-note').value      = s.note || '';
+    syncUnknown(box);
+  });
+}
+
+function isUnknown(id) {
+  const box = questionBox(id);
+  return !!box && box.querySelector('.q-unknown').checked;
+}
+
+function unknownNote(id) {
+  const box = questionBox(id);
+  return box ? box.querySelector('.q-note').value.trim() : '';
+}
+
+/** Markdown text of one answer: the value, "À confirmer" (+ note, + partial value) or "—". */
+function answer(id, value = val(id)) {
+  if (!isUnknown(id)) return value || '—';
+  const note = unknownNote(id);
+  return ['À confirmer' + (note ? ` (${note})` : ''), value].filter(Boolean).join(' — ');
+}
+
+/** Section number of a question, read from its card. */
+function sectionOf(el) { return el.closest('[data-section]').dataset.section; }
+
+/** Every unknown of the form, in page order: questions first, then §7 tasks. */
+function collectUnknowns() {
+  const list = [];
+  document.querySelectorAll('[data-q]').forEach(box => {
+    const id = box.dataset.q;
+    if (!isUnknown(id)) return;
+    list.push({ key: id, section: sectionOf(box), question: M.labels[id], note: unknownNote(id) });
+  });
+  const after = readAfter();
+  AFTER_TASKS.forEach(t => {
+    if (after[t.key]?.unknown) list.push({ key: `after:${t.key}`, section: '7', question: t.label, note: '' });
+  });
+  return list.map(u => ({ ...u, who: unknownMeta[u.key]?.who || '', when: unknownMeta[u.key]?.when || '' }));
+}
+
+/** Redraws the internal list of unknowns, keeping who / when for each entry. */
+function refreshUnknowns() {
+  const tbody = field('unknowns_tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  const list = collectUnknowns();
+  if (list.length === 0) {
+    const tr = document.createElement('tr');
+    tr.className = 'empty-row';
+    const td = makeTd();
+    td.colSpan = 5;
+    td.textContent = 'Aucune inconnue pour l\'instant.';
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+  list.forEach(u => {
+    const tr = document.createElement('tr');
+    const cells = [u.section, u.question, u.note || '—'].map(text => {
+      const td = makeTd();
+      td.textContent = text;
+      return td;
+    });
+    const metaInput = (prop, type, placeholder) => {
+      const td  = makeTd();
+      const inp = makeInput(type, u[prop], placeholder);
+      inp.addEventListener('input', () => {
+        unknownMeta[u.key] = { ...unknownMeta[u.key], [prop]: inp.value };
+        scheduleSave();
+      });
+      td.appendChild(inp);
+      return td;
+    };
+    tr.append(...cells, metaInput('who', 'text', 'Client, prestataire…'), metaInput('when', 'date', ''));
+    tbody.appendChild(tr);
+  });
 }
 
 // ── Autosave ───────────────────────────────────────────────────────────────
@@ -849,6 +1210,7 @@ function applyMode() {
 function scheduleSave() {
   clearTimeout(_saveTimer);
   _saveTimer = setTimeout(() => { _saveTimer = null; persistState(); }, 300);
+  updateCounter();
 }
 
 /** Writes any pending change immediately (tab hidden or closed). */
@@ -864,78 +1226,149 @@ function persistState() {
   simpleFields.forEach(id   => { data[id] = field(id).value; });
   dateFields.forEach(id     => { data[id] = field(id).value; });
   checkboxFields.forEach(id => { data[id] = field(id).checked; });
+  data.states = readStates();
   data.moscow = readMoscowRows();
-  if (hasJalons) data.jalons = readJalonRows();
+  data.after  = readAfter();
+  if (hasInternalCards) {
+    data.jalons    = readJalonRows();
+    data.decisions = readDecisionRows();
+    data.unknowns  = unknownMeta;
+  }
+  data.savedAt = new Date().toISOString();
   try {
     localStorage.setItem(M.storageKey, JSON.stringify(data));
+    showLastSaved(data.savedAt);
   } catch (err) {
     console.warn('Autosave unavailable:', err);
   }
 }
 
+function showLastSaved(iso) {
+  const el = field('last_saved');
+  if (!iso) { el.textContent = 'Pas encore de sauvegarde'; return; }
+  const d = new Date(iso);
+  el.textContent = `Dernière sauvegarde : ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+/** Maps data saved before template version 2 onto the new fields. */
+function migrate(data) {
+  if (data.budget && !data.budget_notes)       data.budget_notes = data.budget;
+  if (data.maintenance && !data.after_other)   data.after_other  = data.maintenance;
+  if (data.internal_notes && !(data.decisions && data.decisions.length)) {
+    data.decisions = [{ date: '', decision: data.internal_notes, reason: '', source: '', review: '' }];
+  }
+  return data;
+}
+
 function restoreState() {
   const raw = localStorage.getItem(M.storageKey);
-  if (!raw) { initDefaultJalons(); return; }
-
-  let data;
-  try { data = JSON.parse(raw); } catch { initDefaultJalons(); return; }
+  let data = null;
+  if (raw) {
+    try { data = migrate(JSON.parse(raw)); } catch { data = null; }
+  }
+  if (!data) { initDefaults(); refreshUnknowns(); updateCounter(); showLastSaved(null); return; }
 
   simpleFields.forEach(id   => { if (data[id] != null) field(id).value = data[id]; });
   dateFields.forEach(id     => { if (data[id] != null) field(id).value = data[id]; });
   checkboxFields.forEach(id => { if (data[id] != null) field(id).checked = data[id]; });
+  writeStates(data.states || {});
+  writeAfter(data.after || {});
 
-  (data.moscow || []).forEach(r => appendMoscowRow(r.feature, r.priority));
+  (data.moscow || []).forEach(appendMoscowRow);
 
-  if (!hasJalons) return;
-  const jalons = (data.jalons && data.jalons.length) ? data.jalons : DEFAULT_JALONS;
-  jalons.forEach(j => appendJalonRow(j.name, j.content, j.deadline, j.validated));
+  if (hasInternalCards) {
+    const jalons = (data.jalons && data.jalons.length) ? data.jalons : DEFAULT_JALONS;
+    jalons.forEach(appendJalonRow);
+    (data.decisions || []).forEach(appendDecisionRow);
+    unknownMeta = data.unknowns || {};
+  }
+  refreshUnknowns();
+  updateCounter();
+  showLastSaved(data.savedAt);
 }
 
 // ── Reset ──────────────────────────────────────────────────────────────────
 
 function resetForm() {
   if (!confirm(M.resetConfirm)) return;
+  clearTimeout(_saveTimer);
+  _saveTimer = null;
   localStorage.removeItem(M.storageKey);
   simpleFields.forEach(id   => { field(id).value   = ''; });
   dateFields.forEach(id     => { field(id).value   = ''; });
   checkboxFields.forEach(id => { field(id).checked = false; });
-  field('moscow_tbody').innerHTML = '';
-  if (hasJalons) field('jalons_tbody').innerHTML = '';
-  initDefaultJalons();
+  writeStates({});
+  writeAfter({});
+  ['moscow_tbody', 'jalons_tbody', 'decisions_tbody'].forEach(id => { if (field(id)) field(id).innerHTML = ''; });
+  unknownMeta = {};
+  initDefaults();
+  refreshUnknowns();
+  updateCounter();
+  showLastSaved(null);
+}
+
+function initDefaults() {
+  if (hasInternalCards) DEFAULT_JALONS.forEach(appendJalonRow);
 }
 
 // ── MoSCoW table ──────────────────────────────────────────────────────────
 
-function appendMoscowRow(featureVal = '', priorityVal = '') {
+function appendMoscowRow(row = {}) {
+  const r  = { feature: '', type: 'Fonctionnalité', priority: '', why: '', source: '', detail: '', ...row };
   const tr = document.createElement('tr');
 
-  // Feature input
-  const tdFeature = makeTd();
-  const inp = makeInput('text', featureVal, M.featurePlaceholder);
-  inp.classList.add('moscow-feature');
-  inp.addEventListener('input', scheduleSave);
-  tdFeature.appendChild(inp);
+  const textCell = (cls, value, placeholder) => {
+    const td  = makeTd();
+    const inp = makeInput('text', value, placeholder);
+    inp.classList.add(cls);
+    inp.addEventListener('input', scheduleSave);
+    td.appendChild(inp);
+    return td;
+  };
+  const selectCell = (cls, options, selected, labelOf, onChange) => {
+    const td  = makeTd();
+    const sel = makeSelect(options, selected, labelOf);
+    sel.classList.add(cls);
+    sel.addEventListener('change', () => { if (onChange) onChange(sel); scheduleSave(); });
+    td.appendChild(sel);
+    return td;
+  };
 
-  // Priority select
-  const tdPriority = makeTd();
-  const sel = makeSelect(MOSCOW_OPTIONS, priorityVal);
-  applyPriorityStyle(sel);
-  sel.addEventListener('change', () => { applyPriorityStyle(sel); scheduleSave(); });
-  tdPriority.appendChild(sel);
-
-  // Delete button
+  const cells = [
+    textCell('moscow-feature', r.feature, M.featurePlaceholder),
+    selectCell('moscow-type', MOSCOW_TYPES, r.type, t => M.types[t]),
+    selectCell('moscow-priority', MOSCOW_OPTIONS, r.priority, p => priorityLabel(p, M.unknownLabel), applyPriorityStyle),
+  ];
+  if (MODE === 'internal') {
+    cells.push(
+      textCell('moscow-why', r.why, 'Une phrase'),
+      selectCell('moscow-source', MOSCOW_SOURCES, r.source, s => s || '—'),
+      textCell('moscow-detail', r.detail, 'Date, section, document'),
+    );
+  }
   const tdDel = makeTd();
   tdDel.appendChild(makeDeleteBtn(() => { tr.remove(); scheduleSave(); }));
 
-  tr.append(tdFeature, tdPriority, tdDel);
+  tr.append(...cells, tdDel);
+  applyPriorityStyle(tr.querySelector('.moscow-priority'));
   field('moscow_tbody').appendChild(tr);
 }
 
 function readMoscowRows() {
+  const get = (tr, cls) => tr.querySelector('.' + cls)?.value || '';
   return Array.from(field('moscow_tbody').querySelectorAll('tr')).map(tr => ({
-    feature:  tr.querySelector('.moscow-feature').value,
-    priority: tr.querySelector('select').value,
+    feature:  get(tr, 'moscow-feature'),
+    type:     get(tr, 'moscow-type'),
+    priority: get(tr, 'moscow-priority'),
+    why:      get(tr, 'moscow-why'),
+    source:   get(tr, 'moscow-source'),
+    detail:   get(tr, 'moscow-detail'),
   }));
+}
+
+/** Rows that carry a need: empty rows are never exported nor counted. */
+function filledMoscowRows() {
+  return readMoscowRows().filter(r => r.feature.trim());
 }
 
 function applyPriorityStyle(sel) {
@@ -947,25 +1380,80 @@ function priorityLabel(priority, emptyLabel) {
   return priority ? (M.priorities[priority] || priority) : emptyLabel;
 }
 
+/** "Must : 2 · Should : 1 · … · à confirmer : 1", in the active mode's words. */
+function moscowCounterText() {
+  const rows   = filledMoscowRows();
+  const counts = MOSCOW_OPTIONS.map(p => `${priorityLabel(p, M.unknownLabel)} : ${rows.filter(r => r.priority === p).length}`);
+  return [...counts.slice(1), counts[0]].join(' · ');
+}
+
+function updateCounter() {
+  field('moscow_counter').textContent = moscowCounterText();
+}
+
+// ── After go-live table (§7) ───────────────────────────────────────────────
+
+function buildAfterTable() {
+  M.afterColumns.forEach((label, i) => {
+    const th = document.createElement('th');
+    th.textContent = label;
+    if (i) th.className = 'td-center';
+    field('after_head').appendChild(th);
+  });
+  AFTER_TASKS.forEach(t => {
+    const tr = document.createElement('tr');
+    tr.dataset.task = t.key;
+    const tdLabel = makeTd();
+    tdLabel.textContent = t.label;
+    tr.appendChild(tdLabel);
+    AFTER_PARTIES.forEach(party => {
+      const td  = makeTd('td-center');
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.dataset.party = party;
+      chk.addEventListener('change', () => { if (party === 'unknown') refreshUnknowns(); scheduleSave(); });
+      td.appendChild(chk);
+      tr.appendChild(td);
+    });
+    field('after_tbody').appendChild(tr);
+  });
+}
+
+function readAfter() {
+  const after = {};
+  field('after_tbody').querySelectorAll('tr').forEach(tr => {
+    const row = {};
+    tr.querySelectorAll('input').forEach(chk => { if (chk.checked) row[chk.dataset.party] = true; });
+    if (Object.keys(row).length) after[tr.dataset.task] = row;
+  });
+  return after;
+}
+
+function writeAfter(after) {
+  field('after_tbody').querySelectorAll('tr').forEach(tr => {
+    tr.querySelectorAll('input').forEach(chk => { chk.checked = !!after[tr.dataset.task]?.[chk.dataset.party]; });
+  });
+}
+
 // ── Jalons table (internal mode only) ──────────────────────────────────────
 
-function appendJalonRow(nameVal = '', contentVal = '', deadlineVal = '', validatedVal = false) {
+function appendJalonRow(j = {}) {
   const tr = document.createElement('tr');
 
   const tdName = makeTd();
-  const inpName = makeInput('text', nameVal, 'Jalon');
+  const inpName = makeInput('text', j.name || '', 'Jalon');
   inpName.classList.add('jalon-name');
   inpName.addEventListener('input', scheduleSave);
   tdName.appendChild(inpName);
 
   const tdContent = makeTd();
-  const inpContent = makeInput('text', contentVal, 'Contenu livré');
+  const inpContent = makeInput('text', j.content || '', 'Contenu livré');
   inpContent.classList.add('jalon-content');
   inpContent.addEventListener('input', scheduleSave);
   tdContent.appendChild(inpContent);
 
   const tdDeadline = makeTd();
-  const inpDate = makeInput('date', deadlineVal, '');
+  const inpDate = makeInput('date', j.deadline || '', '');
   inpDate.classList.add('jalon-deadline');
   inpDate.addEventListener('change', scheduleSave);
   tdDeadline.appendChild(inpDate);
@@ -973,7 +1461,7 @@ function appendJalonRow(nameVal = '', contentVal = '', deadlineVal = '', validat
   const tdCheck = makeTd('td-center');
   const chk = document.createElement('input');
   chk.type = 'checkbox';
-  chk.checked = validatedVal;
+  chk.checked = !!j.validated;
   chk.addEventListener('change', scheduleSave);
   tdCheck.appendChild(chk);
 
@@ -993,24 +1481,61 @@ function readJalonRows() {
   }));
 }
 
-function initDefaultJalons() {
-  if (!hasJalons) return;
-  DEFAULT_JALONS.forEach(j => appendJalonRow(j.name, j.content, j.deadline, j.validated));
+// ── Decision notes (internal mode only) ────────────────────────────────────
+
+const DECISION_COLUMNS = [
+  { key: 'date',     type: 'date', placeholder: '' },
+  { key: 'decision', type: 'text', placeholder: 'Ex : Pas de paiement en ligne en MVP' },
+  { key: 'reason',   type: 'text', placeholder: 'Preuve ou source, sinon « inconnu »' },
+  { key: 'source',   type: 'text', placeholder: 'Ex : §6 Budget, entretien du …' },
+  { key: 'review',   type: 'text', placeholder: 'Ex : Le volume dépasse N demandes par mois' },
+];
+
+function appendDecisionRow(d = {}) {
+  const tr = document.createElement('tr');
+  DECISION_COLUMNS.forEach(c => {
+    const td  = makeTd();
+    const inp = makeInput(c.type, d[c.key] || '', c.placeholder);
+    inp.dataset.key = c.key;
+    inp.addEventListener(c.type === 'date' ? 'change' : 'input', scheduleSave);
+    td.appendChild(inp);
+    tr.appendChild(td);
+  });
+  const tdDel = makeTd();
+  tdDel.appendChild(makeDeleteBtn(() => { tr.remove(); scheduleSave(); }));
+  tr.appendChild(tdDel);
+  field('decisions_tbody').appendChild(tr);
+}
+
+function readDecisionRows() {
+  return Array.from(field('decisions_tbody').querySelectorAll('tr')).map(tr => {
+    const d = {};
+    tr.querySelectorAll('input').forEach(inp => { d[inp.dataset.key] = inp.value; });
+    return d;
+  });
 }
 
 // ── Markdown export ────────────────────────────────────────────────────────
 
 /**
  * Builds the cadrage document as Markdown, following the active mode's `md.body`.
- * @param {boolean} includeInternalNotes - whether to append the internal notes section
+ * @param {boolean} includeInternalNotes - whether to append the decision notes
  */
 function buildMarkdown(includeInternalNotes) {
   const clientName = val('client_name') || 'Client';
   const genDate    = new Date().toLocaleDateString('fr-FR');
   const lines = [];
+  const unknowns = collectUnknowns();
+  const rows     = filledMoscowRows();
+  const isService = r => r.type === 'Service';
 
-  const push = (...rows) => rows.forEach(r => lines.push(r));
-  const rule = () => push('', '---', '');
+  const push  = (...r) => r.forEach(x => lines.push(x));
+  const rule  = () => push('', '---', '');
+  const table = (head, body) => {
+    push(`| ${head.join(' | ')} |`, `|${head.map(h => '-'.repeat(h.length + 2)).join('|')}|`);
+    if (body.length === 0) push(`| ${head.map(() => '—').join(' | ')} |`);
+    body.forEach(cells => push(`| ${cells.map(mdCell).join(' | ')} |`));
+  };
 
   push(`# ${M.md.title} — ${clientName}`, '');
   push(`*${M.md.dateLine} ${genDate}*`, '');
@@ -1022,19 +1547,26 @@ function buildMarkdown(includeInternalNotes) {
       case 'rule':       rule(); break;
       case 'gap':        push(''); break;
       case 'h2':         push('', `## ${label}`, ''); break;
-      case 'kv':         push(`- **${label} :** ${val(id) || '—'}`); break;
+      case 'kv':         push(`- **${label} :** ${answer(id)}`); break;
       case 'date':       push(`- **${label} :** ${fmtDate(val(id))}`); break;
-      case 'block':      push(`**${label}**`, val(id) || '—', ''); break;
+      case 'block':      push(`**${label}**`, answer(id), ''); break;
       case 'moscow':     pushMoscow(); break;
+      case 'budget':     pushBudget(label); break;
+      case 'after':      pushAfter(); break;
+      case 'services':   pushServices(label); break;
       case 'jalons':     pushJalons(); break;
       case 'validation': pushValidation(); break;
+      case 'unknowns':   pushUnknowns(label); break;
     }
   });
 
   if (includeInternalNotes) {
     rule();
-    push('## Notes de décision (interne / soutenance)', '');
-    push(val('internal_notes') || '—');
+    push('## Notes de décision (interne)', '');
+    table(['Date', 'Décision', 'Raison', 'Source', 'À revoir si'],
+      readDecisionRows()
+        .filter(d => d.decision.trim())
+        .map(d => [fmtDate(d.date), d.decision, d.reason || 'inconnu', d.source, d.review]));
   }
 
   rule();
@@ -1042,23 +1574,51 @@ function buildMarkdown(includeInternalNotes) {
 
   return lines.join('\n');
 
-  /** Appends the MoSCoW table, skipping rows without a feature. */
+  /** Features only: services are listed with §7. Rows without a need are skipped. */
   function pushMoscow() {
-    const col = M.priorityColumn.label;
-    push(`| Fonctionnalité | ${col} |`, `|----------------|${'-'.repeat(col.length + 2)}|`);
-    const rows = readMoscowRows().filter(r => r.feature.trim());
-    if (rows.length === 0) {
-      push('| — | — |');
+    const features = rows.filter(r => !isService(r));
+    const priority = r => priorityLabel(r.priority, M.unknownLabel);
+    if (MODE === 'internal') {
+      table(['Besoin', 'Priorité', 'Pourquoi', 'Source', 'Précision'],
+        features.map(r => [r.feature, priority(r), r.why || 'à confirmer', r.source, r.detail]));
     } else {
-      rows.forEach(r => push(`| ${mdCell(r.feature)} | ${priorityLabel(r.priority, 'À choisir')} |`));
+      table(['Besoin', M.priorityColumn.label], features.map(r => [r.feature, priority(r)]));
     }
+    push('', `*${moscowCounterText()}*`);
+  }
+
+  function pushBudget(title) {
+    push(`**${title}**`);
+    if (isUnknown('budget')) push('', answer('budget', ''));
+    push('');
+    const period = val('budget_recurring_period') || 'période ?';
+    table(['Poste', 'Minimum', 'Maximum', 'HT / TTC'], [
+      ['Mise en place (une fois)', val('budget_setup_min'), val('budget_setup_max'), val('budget_setup_tax')],
+      [`Récurrent (${period})`, val('budget_recurring_min'), val('budget_recurring_max'), val('budget_recurring_tax')],
+    ]);
+    push('');
+  }
+
+  function pushAfter() {
+    const after = readAfter();
+    table(M.afterColumns,
+      AFTER_TASKS.map(t => [t.label, ...AFTER_PARTIES.map(p => after[t.key]?.[p] ? '✓' : ' ')]));
+    push('');
+  }
+
+  function pushServices(title) {
+    const services = rows.filter(isService);
+    push('', `**${title}**`);
+    if (services.length === 0) { push('—'); return; }
+    services.forEach(r => {
+      const why = MODE === 'internal' && r.why ? ` — ${r.why}` : '';
+      push(`- ${r.feature} (${priorityLabel(r.priority, M.unknownLabel)})${why}`);
+    });
   }
 
   function pushJalons() {
-    push('| Jalon | Contenu livré | Échéance | Validé |', '|-------|---------------|----------|--------|');
-    readJalonRows().forEach(j => {
-      push(`| ${mdCell(j.name)} | ${mdCell(j.content)} | ${fmtDate(j.deadline)} | ${j.validated ? '✅' : '☐'} |`);
-    });
+    table(['Jalon', 'Contenu livré', 'Échéance', 'Validé'],
+      readJalonRows().map(j => [j.name, j.content, fmtDate(j.deadline), j.validated ? '✅' : '☐']));
   }
 
   function pushValidation() {
@@ -1066,11 +1626,23 @@ function buildMarkdown(includeInternalNotes) {
     if (field('validation_mode_signature').checked) modes.push('Signature');
     if (field('validation_mode_mail').checked)      modes.push('Mail de confirmation');
     push(`- **Mode :** ${modes.length ? modes.join(', ') : '—'}`);
+    push(`- **Inconnues restantes :** ${unknowns.length} (voir la liste des inconnues)`);
     push('', '> Toute demande hors périmètre fera l\'objet d\'un avenant ou sera traitée en phase ultérieure.');
+  }
+
+  function pushUnknowns(title) {
+    push(`## ${title}`, '');
+    if (MODE === 'internal') {
+      table(['Section', 'Question', 'Précision', 'Qui la lève', 'Pour quand'],
+        unknowns.map(u => [`§${u.section}`, u.question, u.note, u.who, fmtDate(u.when)]));
+    } else {
+      table(['Section', 'Question', 'Précision'], unknowns.map(u => [`§${u.section}`, u.question, u.note]));
+    }
   }
 }
 
 function downloadMarkdown(includeInternalNotes) {
+  flushSave();
   const md       = buildMarkdown(includeInternalNotes);
   const slug     = (val('client_name') || 'client')
                      .toLowerCase()
@@ -1098,7 +1670,7 @@ function mdCell(value) {
 /** Returns element by id (shorthand) */
 function field(id) { return document.getElementById(id); }
 
-/** Returns trimmed value of a text element */
+/** Returns trimmed value of a form element */
 function val(id) { const el = field(id); return el ? el.value.trim() : ''; }
 
 /** Formats YYYY-MM-DD to DD/MM/YYYY, or returns '—' */
@@ -1120,12 +1692,12 @@ function makeInput(type, value, placeholder) {
   return el;
 }
 
-/** Builds the priority select; option texts follow the active mode. */
-function makeSelect(options, selected) {
+/** Builds a select; `labelOf` gives the displayed text of each option value. */
+function makeSelect(options, selected, labelOf) {
   const sel = document.createElement('select');
   options.forEach(opt => {
     const o = document.createElement('option');
-    o.value = opt; o.textContent = priorityLabel(opt, 'à choisir');
+    o.value = opt; o.textContent = labelOf(opt);
     if (opt === selected) o.selected = true;
     sel.appendChild(o);
   });
@@ -1152,6 +1724,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Dynamic table buttons
   field('btn_add_moscow').addEventListener('click', () => { appendMoscowRow(); scheduleSave(); });
   field('btn_add_jalon')?.addEventListener('click', () => { appendJalonRow(); scheduleSave(); });
+  field('btn_add_decision')?.addEventListener('click', () => { appendDecisionRow(); scheduleSave(); });
 
   // Export & reset buttons (each exists in one mode only, except reset)
   field('btn_export_client')?.addEventListener('click', () => downloadMarkdown(false));
