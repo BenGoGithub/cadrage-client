@@ -59,12 +59,13 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 - Le schéma JSON versionné sert de contrat à POST /cadrage/submit (première étape de la tâche ouverte : schéma, codes de réponse, jeton anti-robot).
 - L'endpoint lui-même reste une tâche nextcloud-middleware, à faire après GT3, hébergé sur o2switch.
 
-### GT4 — Traçabilité · Dev
+### GT4 — Traçabilité · Dev · page alignée sur le canevas version 2 (PR en revue)
 
 - Canevas `cadrage-projet-client.md` mis à jour d'abord (seule spec de référence).
 - Case « inconnu / à confirmer » par réponse et liste des inconnues dans l'export.
 - Notes de décision au format fixe : décision, raison, date, à revoir si.
 - Colonne « pourquoi / source » dans le MoSCoW ; compteur Must/Should/Could/Won't ; heure de dernière sauvegarde.
+- Fait avant GT3 : le schéma JSON naîtra avec les états de réponse et les champs du canevas version 2. Reste le champ « moyen de contact », masqué tant que D6 n'est pas fixée.
 
 ### GT5 — Valider sur le terrain (CLI-01) · priorité Moyenne
 

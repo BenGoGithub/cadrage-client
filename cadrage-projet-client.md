@@ -85,7 +85,7 @@
 | Qui sont les utilisateurs ? | Qui utilisera ce projet ? | users | *Visiteurs qui s'informent, clients qui font une demande, moi qui traite* |
 | Parcours réussi, étape par étape | Racontez-nous le déroulement idéal, étape par étape | booking_flow | *1. Le visiteur consulte l'offre → 2. il remplit une demande → 3. il reçoit un accusé de réception → 4. je suis prévenu(e) et je réponds* (bouton « Reprendre l'exemple ») |
 | Cas particuliers ? | Y a-t-il des cas particuliers à prévoir ? | special_cases | *Annulation, demande incomplète, paiement partiel* |
-| Documents à remettre aux utilisateurs ? | Faut-il remettre des documents ou informations à vos clients ? | nouveau | *Notice, conditions, plan d'accès* |
+| Documents à remettre aux utilisateurs ? | Faut-il remettre des documents ou informations à vos clients ? | user_documents | *Notice, conditions, plan d'accès* |
 
 ---
 

@@ -13,12 +13,16 @@ HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN
 
 ## Fonctionnalités
 
-- **8 sections** : recueil du besoin (1–4) + cadrage du périmètre (5–8)
-- **MoSCoW** : table de fonctionnalités avec priorités dynamiques (Must / Should / Could / Won't)
+- **9 sections** du canevas version 2 : recueil du besoin (1–4) + cadrage du périmètre (5–9)
+- **Réponses à confirmer** : chaque question peut être cochée « à confirmer » (client : « Je ne sais pas encore »), avec une précision ; elle rejoint la liste des inconnues
+- **Reprendre l'exemple** : copie l'exemple d'un champ dans la réponse, à modifier ensuite
+- **MoSCoW** : besoin, type (fonctionnalité ou service), priorité sans valeur par défaut, pourquoi, source, précision ; compteur par priorité ; les services sont exportés avec la section 7
+- **Après la mise en ligne** : qui fait quoi (client, prestataire, tiers, à confirmer)
 - **Jalons** : table préremplie avec les 5 étapes standard, éditables
-- **Autosave** : sauvegarde silencieuse dans `localStorage` (debounce 300 ms, écriture forcée à la fermeture de l'onglet)
-- **Export client** : Markdown des sections 1–8
-- **Export complet** : Markdown 1–8 + notes de décision internes
+- **Notes de décision** : date, décision, raison, source, à revoir si
+- **Autosave** : sauvegarde silencieuse dans `localStorage` (debounce 300 ms, écriture forcée à la fermeture de l'onglet), heure de dernière sauvegarde affichée ; les saisies faites avant la version 2 sont reprises
+- **Export client** : Markdown des sections 1–9 et de la liste des inconnues
+- **Export complet** : export client + notes de décision internes
 - **Version client** : formulaire allégé à envoyer au client, avec conseil de dictée vocale
 - **Impression / PDF** : `Ctrl+P` → rendu propre, boutons masqués
 
@@ -32,13 +36,13 @@ flowchart TD
     subgraph STAGES["Cadrage en deux temps. L'outil structure, je décide, le client valide."]
         direction TB
         P1["Partie 1 : Recueil du besoin<br/>1. Contexte client<br/>2. Situation actuelle<br/>3. Problèmes et objectifs<br/>4. Utilisateurs et parcours"]
-        P2["Partie 2 : Cadrage du périmètre<br/>5. Périmètre MoSCoW<br/>6. Contraintes et non-fonctionnel<br/>7. Livrables et jalons"]
-        V["8. Validation client<br/>signature ou mail de confirmation"]
+        P2["Partie 2 : Cadrage du périmètre<br/>5. Périmètre MoSCoW<br/>6. Contraintes et non-fonctionnel<br/>7. Après la mise en ligne<br/>8. Livrables et jalons"]
+        V["9. Validation client<br/>signature ou mail de confirmation"]
         E["Export<br/>Markdown client, Markdown complet, PDF"]
         P1 --> P2 --> V --> E
     end
 
-    STAGES -.- D["En continu : notes de décision<br/>choix, justification, à revoir si..."]
+    STAGES -.- D["En continu : notes de décision<br/>et liste des inconnues"]
     STAGES -.- G["Garde-fous<br/>aucune donnée client dans le dépôt,<br/>rien d'inventé"]
     V -->|"Hors périmètre"| A["Avenant ou phase ultérieure"]
 ```
