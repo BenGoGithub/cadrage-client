@@ -47,7 +47,7 @@ flowchart TD
 
 ### Par double-clic
 
-Ouvrir `cadrage-client.html` (usage interne) ou `client.html` (à envoyer au client) dans le navigateur.
+Ouvrir `index.html` et choisir l'outil interne ou la version client (`cadrage-client.html?mode=client`, à envoyer au client).
 Les données sont persistées localement entre les sessions.
 
 ### Hébergement
@@ -60,9 +60,9 @@ Aucune configuration serveur requise : les pages sont statiques.
 
 | Fichier | Rôle |
 |---------|------|
-| `cadrage-client.html` | Outil interne complet (HTML + CSS + JS inline) |
-| `index.html` | Copie de `cadrage-client.html`, servie à la racine du site |
-| `client.html` | Version allégée à envoyer au client, sans notes internes |
+| `cadrage-client.html` | Page unique à deux modes (HTML + CSS + JS inline) : outil interne complet par défaut, version client avec `?mode=client` |
+| `index.html` | Page d'accueil servie à la racine : un lien vers l'outil interne, un vers la version client |
+| `client.html` | Redirection vers `cadrage-client.html?mode=client`, pour les liens déjà envoyés |
 | `cadrage-projet-client.md` | Canevas source — spec des 8 sections |
 | `docs/plans/` | Plans d'évolution de l'outil |
 | `docs/decisions/` | Décisions propres à l'outil |

@@ -63,6 +63,21 @@ main {
   gap: 1.25rem;
 }
 
+/* ── Voice tip ── */
+.tip-card {
+  background: var(--accent-light);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  font-size: .85rem;
+  color: var(--accent-dark);
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+}
+.tip-card .tip-icon { font-size: 1.3rem; line-height: 1; }
+.tip-card strong { font-weight: 700; }
+
 /* ── Part labels & divider ── */
 .part-label {
   font-size: .7rem;
@@ -259,6 +274,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 /* ── Print ── */
 @media print {
   .app-header .toolbar,
+  .tip-card,
   .btn-add,
   .btn-del,
   .part-divider,
@@ -303,40 +319,49 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 </head>
 <body>
 
+<!-- Texts that differ between modes are set by the script from MODES. -->
+<!-- data-only="internal|client": element kept in that mode only. -->
+
 <header class="app-header">
   <div>
-    <h1>Cadrage projet client</h1>
-    <p>Formulaire de recueil et cadrage — à valider avec le client avant développement</p>
+    <h1 data-text="title"></h1>
+    <p data-text="subtitle"></p>
   </div>
   <div class="toolbar">
-    <button id="btn_export_client" class="btn-secondary">⬇ Export client</button>
-    <button id="btn_export_full"   class="btn-primary">⬇ Export complet</button>
-    <button id="btn_reset"         class="btn-danger">↺ Réinitialiser</button>
+    <button id="btn_export_client" class="btn-secondary" data-only="internal">⬇ Export client</button>
+    <button id="btn_export_full"   class="btn-primary"   data-only="internal">⬇ Export complet</button>
+    <button id="btn_export"        class="btn-primary"   data-only="client">⬇ Télécharger mes réponses</button>
+    <button id="btn_reset"         class="btn-danger"    data-text="reset"></button>
   </div>
 </header>
 
 <main>
 
+  <div class="tip-card" data-only="client">
+    <span class="tip-icon">🎤</span>
+    <span><strong>Astuce :</strong> pas envie de taper sur votre téléphone ? Appuyez sur le bouton micro de votre clavier (Gboard, clavier iPhone…) pour dicter vos réponses à voix haute — le texte s'écrit tout seul dans les champs.</span>
+  </div>
+
   <!-- ─── PARTIE 1 ─── -->
-  <div class="part-label">Partie 1 — Recueil du besoin</div>
+  <div class="part-label" data-only="internal">Partie 1 — Recueil du besoin</div>
 
   <!-- §1 Contexte client -->
   <section class="card">
-    <h2>1. Contexte client</h2>
+    <h2 data-text="s1"></h2>
     <div class="grid-2">
       <div class="field">
-        <label for="client_name">Client (nom ou structure)</label>
+        <label for="client_name"></label>
         <input type="text" id="client_name" placeholder="Ex : Gîte Les Lavandes — Marie Dupont">
       </div>
       <div class="field">
-        <label for="contact_name">Interlocuteur principal</label>
+        <label for="contact_name"></label>
         <input type="text" id="contact_name" placeholder="Ex : Marie Dupont, propriétaire">
       </div>
       <div class="field">
-        <label for="activity_sector">Activité / secteur</label>
+        <label for="activity_sector"></label>
         <input type="text" id="activity_sector" placeholder="Ex : Location saisonnière, gîte rural">
       </div>
-      <div class="field">
+      <div class="field" data-only="internal">
         <label for="recueil_date">Date du recueil</label>
         <input type="date" id="recueil_date">
       </div>
@@ -345,93 +370,87 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 
   <!-- §2 Situation actuelle -->
   <section class="card">
-    <h2>2. Situation actuelle</h2>
-    <p class="section-help">Comprendre l'existant révèle le vrai besoin.</p>
+    <h2 data-text="s2"></h2>
+    <p class="section-help" data-text="s2_help"></p>
     <div class="grid-2">
       <div class="field">
-        <label for="current_management">Comment gère-t-il aujourd'hui ?</label>
-        <textarea id="current_management" placeholder="Ex : Réservations par téléphone, SMS, cahier papier"></textarea>
+        <label for="current_management"></label>
+        <textarea id="current_management"></textarea>
       </div>
       <div class="field">
-        <label for="existing_tools">Quels outils déjà ?</label>
-        <textarea id="existing_tools" placeholder="Ex : Agenda Google, Excel, rien"></textarea>
+        <label for="existing_tools"></label>
+        <textarea id="existing_tools"></textarea>
       </div>
       <div class="field">
-        <label for="volume">Volume estimé</label>
+        <label for="volume"></label>
         <input type="text" id="volume" placeholder="Ex : 30 réservations par mois en haute saison">
       </div>
       <div class="field">
-        <label for="online_presence">Présence en ligne existante ?</label>
-        <input type="text" id="online_presence" placeholder="Ex : Page Facebook mais pas de site">
+        <label for="online_presence"></label>
+        <input type="text" id="online_presence">
       </div>
     </div>
   </section>
 
   <!-- §3 Problèmes & objectifs -->
   <section class="card">
-    <h2>3. Problèmes &amp; objectifs</h2>
-    <p class="section-help">La demande cache un besoin — on cible le besoin.</p>
+    <h2 data-text="s3"></h2>
+    <p class="section-help" data-text="s3_help"></p>
     <div class="grid-2">
       <div class="field">
-        <label for="frustrations">Qu'est-ce qui frustre ?</label>
-        <textarea id="frustrations" placeholder="Ex : Appels le week-end, doubles réservations, relances manuelles"></textarea>
+        <label for="frustrations"></label>
+        <textarea id="frustrations"></textarea>
       </div>
       <div class="field">
-        <label for="status_quo">Que se passe-t-il si rien ne change ?</label>
-        <textarea id="status_quo" placeholder="Ex : Perte de temps, erreurs de planning, image peu professionnelle"></textarea>
+        <label for="status_quo"></label>
+        <textarea id="status_quo"></textarea>
       </div>
       <div class="field">
-        <label for="success">À quoi ressemble le succès ?</label>
-        <textarea id="success" placeholder="Ex : Je ne gère plus aucun appel, je remplis 80 % des week-ends"></textarea>
+        <label for="success"></label>
+        <textarea id="success"></textarea>
       </div>
       <div class="field">
-        <label for="priority_1">Priorité n°1</label>
-        <textarea id="priority_1" placeholder="Ex : Automatiser les réservations en ligne avec paiement d'acompte"></textarea>
+        <label for="priority_1"></label>
+        <textarea id="priority_1"></textarea>
       </div>
     </div>
   </section>
 
   <!-- §4 Utilisateurs & parcours -->
   <section class="card">
-    <h2>4. Utilisateurs &amp; parcours</h2>
-    <p class="section-help">Structure le futur découpage fonctionnel.</p>
+    <h2 data-text="s4"></h2>
+    <p class="section-help" data-only="internal">Structure le futur découpage fonctionnel.</p>
     <div class="grid-2">
       <div class="field">
-        <label for="users">Qui sont les utilisateurs ?</label>
-        <input type="text" id="users" placeholder="Ex : Visiteurs (info), clients (réservation), propriétaire (gestion)">
+        <label for="users"></label>
+        <input type="text" id="users">
       </div>
       <div class="field">
-        <label for="special_cases">Cas particuliers ?</label>
-        <textarea id="special_cases" placeholder="Ex : Acompte 30 %, annulation 48h, caution 500 €, remise séjour long"></textarea>
+        <label for="special_cases"></label>
+        <textarea id="special_cases"></textarea>
       </div>
     </div>
     <div class="field" style="margin-top:1rem">
-      <label for="booking_flow">Déroulement d'une réservation réussie (étape par étape)</label>
-      <textarea id="booking_flow" style="min-height:96px"
-        placeholder="Ex : 1. Client visite le site → 2. Vérifie les disponibilités → 3. Remplit le formulaire → 4. Paie l'acompte → 5. Reçoit la confirmation par e-mail → 6. Propriétaire notifié"></textarea>
+      <label for="booking_flow"></label>
+      <textarea id="booking_flow" style="min-height:96px"></textarea>
     </div>
   </section>
 
   <!-- ─── PARTIE 2 ─── -->
-  <hr class="part-divider">
-  <div class="part-label">Partie 2 — Cadrage du périmètre</div>
+  <hr class="part-divider" data-only="internal">
+  <div class="part-label" data-only="internal">Partie 2 — Cadrage du périmètre</div>
 
   <!-- §5 MoSCoW -->
   <section class="card">
-    <h2>5. Périmètre fonctionnel (MoSCoW)</h2>
-    <p class="section-help">Transforme une liste de souhaits en périmètre tenable — le Won't protège autant que le Must.</p>
-    <div class="moscow-legend">
-      <span class="legend-must">Must</span> = sans ça le projet n'a pas de sens ·
-      <span class="legend-should">Should</span> = important mais contournable ·
-      <span class="legend-could">Could</span> = bonus si le temps le permet ·
-      <span class="legend-wont">Won't</span> = explicitement hors périmètre (phase 2)
-    </div>
+    <h2 data-text="s5"></h2>
+    <p class="section-help" data-text="s5_help"></p>
+    <div class="moscow-legend" id="moscow_legend"></div>
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
             <th>Fonctionnalité</th>
-            <th style="width:150px">Priorité</th>
+            <th id="moscow_priority_th"></th>
             <th style="width:36px"></th>
           </tr>
         </thead>
@@ -443,38 +462,38 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 
   <!-- §6 Contraintes -->
   <section class="card">
-    <h2>6. Contraintes &amp; exigences non-fonctionnelles</h2>
-    <p class="section-help">Choix techniques structurants et obligations légales.</p>
+    <h2 data-text="s6"></h2>
+    <p class="section-help" data-text="s6_help"></p>
     <div class="grid-2">
       <div class="field">
-        <label for="budget">Budget</label>
-        <input type="text" id="budget" placeholder="Ex : &lt; 30 €/mois tout compris">
+        <label for="budget"></label>
+        <input type="text" id="budget">
       </div>
       <div class="field">
-        <label for="deadline_constraint">Délais</label>
-        <input type="text" id="deadline_constraint" placeholder="Ex : Mise en ligne avant le 1er juillet">
+        <label for="deadline_constraint"></label>
+        <input type="text" id="deadline_constraint">
       </div>
       <div class="field">
-        <label for="payment">Paiement</label>
-        <input type="text" id="payment" placeholder="Ex : Stripe, acompte 30 %">
+        <label for="payment"></label>
+        <input type="text" id="payment">
       </div>
       <div class="field">
-        <label for="volume_perf">Volumétrie / performance</label>
-        <input type="text" id="volume_perf" placeholder="Ex : Pic juillet-août, ~500 visites/mois">
+        <label for="volume_perf"></label>
+        <input type="text" id="volume_perf">
       </div>
       <div class="field">
-        <label for="legal_rgpd">Légal / RGPD</label>
-        <textarea id="legal_rgpd" placeholder="Ex : CGV à rédiger, politique cookies, mentions légales obligatoires"></textarea>
+        <label for="legal_rgpd"></label>
+        <textarea id="legal_rgpd"></textarea>
       </div>
       <div class="field">
-        <label for="maintenance">Maintenance</label>
-        <textarea id="maintenance" placeholder="Ex : Formation 2h, documentation, 3 mois de support inclus"></textarea>
+        <label for="maintenance"></label>
+        <textarea id="maintenance"></textarea>
       </div>
     </div>
   </section>
 
   <!-- §7 Jalons -->
-  <section class="card">
+  <section class="card" data-only="internal">
     <h2>7. Livrables &amp; jalons</h2>
     <p class="section-help">Étapes livrables testables — jalonnent ce qui est démontrable en soutenance.</p>
     <div class="table-wrapper">
@@ -495,7 +514,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   </section>
 
   <!-- §8 Validation -->
-  <section class="card">
+  <section class="card" data-only="internal">
     <h2>8. Validation</h2>
     <p class="section-help">Un accord écrit couvre les deux parties.</p>
     <div class="grid-2">
@@ -519,7 +538,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   </section>
 
   <!-- Notes internes -->
-  <section class="card-internal">
+  <section class="card-internal" data-only="internal">
     <h2>Notes de décision <span class="internal-badge">Interne · Soutenance</span></h2>
     <p class="section-help">Exclu de l'export client — choix techniques, justifications, argumentaire soutenance CDA.</p>
     <div class="field">
@@ -530,16 +549,240 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 
 </main>
 
-<footer class="app-footer">
-  Outil de cadrage projet client · Données sauvegardées localement · Zéro serveur, zéro tracking
-</footer>
+<footer class="app-footer" data-text="footer"></footer>
 
 <script>
 'use strict';
 
-// ── Constants ──────────────────────────────────────────────────────────────
+// ── Modes ──────────────────────────────────────────────────────────────────
+// Every text that differs between the internal tool and the client version
+// lives here. Shared logic below reads the active mode only through `M`.
 
-const STORAGE_KEY = 'cadrage_client_v1';
+const MODES = {
+  internal: {
+    storageKey: 'cadrage_client_v1',
+    resetConfirm: 'Réinitialiser le formulaire ? Toutes les données saisies seront perdues.',
+    featurePlaceholder: 'Ex : Consulter le bien et les disponibilités',
+    priorityColumn: { label: 'Priorité', width: '150px' },
+    priorities: { 'Must': 'Must', 'Should': 'Should', 'Could': 'Could', "Won't": "Won't" },
+    legend: {
+      'Must':   "sans ça le projet n'a pas de sens",
+      'Should': 'important mais contournable',
+      'Could':  'bonus si le temps le permet',
+      "Won't":  'explicitement hors périmètre (phase 2)',
+    },
+    text: {
+      title:    'Cadrage projet client',
+      subtitle: 'Formulaire de recueil et cadrage — à valider avec le client avant développement',
+      reset:    '↺ Réinitialiser',
+      s1: '1. Contexte client',
+      s2: '2. Situation actuelle',
+      s2_help: "Comprendre l'existant révèle le vrai besoin.",
+      s3: '3. Problèmes & objectifs',
+      s3_help: 'La demande cache un besoin — on cible le besoin.',
+      s4: '4. Utilisateurs & parcours',
+      s5: '5. Périmètre fonctionnel (MoSCoW)',
+      s5_help: "Transforme une liste de souhaits en périmètre tenable — le Won't protège autant que le Must.",
+      s6: '6. Contraintes & exigences non-fonctionnelles',
+      s6_help: 'Choix techniques structurants et obligations légales.',
+      footer: 'Outil de cadrage projet client · Données sauvegardées localement · Zéro serveur, zéro tracking',
+    },
+    labels: {
+      client_name:         'Client (nom ou structure)',
+      contact_name:        'Interlocuteur principal',
+      activity_sector:     'Activité / secteur',
+      current_management:  "Comment gère-t-il aujourd'hui ?",
+      existing_tools:      'Quels outils déjà ?',
+      volume:              'Volume estimé',
+      online_presence:     'Présence en ligne existante ?',
+      frustrations:        "Qu'est-ce qui frustre ?",
+      status_quo:          'Que se passe-t-il si rien ne change ?',
+      success:             'À quoi ressemble le succès ?',
+      priority_1:          'Priorité n°1',
+      users:               'Qui sont les utilisateurs ?',
+      special_cases:       'Cas particuliers ?',
+      booking_flow:        "Déroulement d'une réservation réussie (étape par étape)",
+      budget:              'Budget',
+      deadline_constraint: 'Délais',
+      payment:             'Paiement',
+      volume_perf:         'Volumétrie / performance',
+      legal_rgpd:          'Légal / RGPD',
+      maintenance:         'Maintenance',
+    },
+    placeholders: {
+      current_management:  'Ex : Réservations par téléphone, SMS, cahier papier',
+      existing_tools:      'Ex : Agenda Google, Excel, rien',
+      online_presence:     'Ex : Page Facebook mais pas de site',
+      frustrations:        'Ex : Appels le week-end, doubles réservations, relances manuelles',
+      status_quo:          'Ex : Perte de temps, erreurs de planning, image peu professionnelle',
+      success:             'Ex : Je ne gère plus aucun appel, je remplis 80 % des week-ends',
+      priority_1:          "Ex : Automatiser les réservations en ligne avec paiement d'acompte",
+      users:               'Ex : Visiteurs (info), clients (réservation), propriétaire (gestion)',
+      special_cases:       'Ex : Acompte 30 %, annulation 48h, caution 500 €, remise séjour long',
+      booking_flow:        "Ex : 1. Client visite le site → 2. Vérifie les disponibilités → 3. Remplit le formulaire → 4. Paie l'acompte → 5. Reçoit la confirmation par e-mail → 6. Propriétaire notifié",
+      budget:              'Ex : < 30 €/mois tout compris',
+      deadline_constraint: 'Ex : Mise en ligne avant le 1er juillet',
+      payment:             'Ex : Stripe, acompte 30 %',
+      volume_perf:         'Ex : Pic juillet-août, ~500 visites/mois',
+      legal_rgpd:          'Ex : CGV à rédiger, politique cookies, mentions légales obligatoires',
+      maintenance:         'Ex : Formation 2h, documentation, 3 mois de support inclus',
+    },
+    // Markdown export: [kind, label, fieldId]
+    md: {
+      title:    'Cadrage projet',
+      dateLine: 'Document généré le',
+      footer:   "*Document généré avec l'outil de cadrage client.*",
+      body: [
+        ['part',  'PARTIE 1 — RECUEIL DU BESOIN'],
+        ['h2',    '1. Contexte client'],
+        ['kv',    'Client',             'client_name'],
+        ['kv',    'Interlocuteur',      'contact_name'],
+        ['kv',    'Activité / secteur', 'activity_sector'],
+        ['date',  'Date du recueil',    'recueil_date'],
+        ['h2',    '2. Situation actuelle'],
+        ['block', "Comment gère-t-il aujourd'hui ?", 'current_management'],
+        ['block', 'Quels outils déjà ?',             'existing_tools'],
+        ['block', 'Volume estimé',                   'volume'],
+        ['block', 'Présence en ligne existante',     'online_presence'],
+        ['h2',    '3. Problèmes & objectifs'],
+        ['block', 'Ce qui frustre',               'frustrations'],
+        ['block', 'Si rien ne change',            'status_quo'],
+        ['block', 'À quoi ressemble le succès ?', 'success'],
+        ['block', 'Priorité n°1',                 'priority_1'],
+        ['h2',    '4. Utilisateurs & parcours'],
+        ['block', 'Qui sont les utilisateurs ?',            'users'],
+        ['block', "Déroulement d'une réservation réussie", 'booking_flow'],
+        ['block', 'Cas particuliers',                       'special_cases'],
+        ['rule'],
+        ['part',  'PARTIE 2 — CADRAGE DU PÉRIMÈTRE'],
+        ['h2',    '5. Périmètre fonctionnel (MoSCoW)'],
+        ['moscow'],
+        ['h2',    '6. Contraintes & exigences non-fonctionnelles'],
+        ['kv',    'Budget',                   'budget'],
+        ['kv',    'Délais',                   'deadline_constraint'],
+        ['kv',    'Paiement',                 'payment'],
+        ['kv',    'Légal / RGPD',             'legal_rgpd'],
+        ['kv',    'Maintenance',              'maintenance'],
+        ['kv',    'Volumétrie / performance', 'volume_perf'],
+        ['h2',    '7. Livrables & jalons'],
+        ['jalons'],
+        ['h2',    '8. Validation'],
+        ['date',  'Périmètre validé le', 'validated_date'],
+        ['validation'],
+      ],
+    },
+  },
+
+  client: {
+    storageKey: 'cadrage_client_autonome_v1',
+    resetConfirm: 'Recommencer à zéro ? Toutes vos réponses seront effacées.',
+    featurePlaceholder: 'Ex : Pouvoir consulter les disponibilités en ligne',
+    priorityColumn: { label: 'Importance', width: '160px' },
+    priorities: { 'Must': 'Indispensable', 'Should': 'Important', 'Could': 'Bonus', "Won't": 'Pas maintenant' },
+    legend: {
+      'Must':   'sans ça, ça ne vaut pas le coup',
+      'Should': "ça compte beaucoup, mais on peut s'en passer au début",
+      'Could':  'appréciable si possible',
+      "Won't":  'pour plus tard',
+    },
+    text: {
+      title:    'Cadrage de votre projet',
+      subtitle: 'Quelques minutes pour nous aider à bien comprendre votre besoin avant notre rendez-vous',
+      reset:    '↺ Recommencer',
+      s1: '1. Vous',
+      s2: "2. Comment ça se passe aujourd'hui ?",
+      s2_help: 'Ces détails nous aident à bien cerner votre quotidien.',
+      s3: '3. Ce que vous attendez',
+      s3_help: "N'hésitez pas à être franc — c'est ce qui nous permettra de viser juste.",
+      s4: '4. Qui va utiliser ça, et comment ?',
+      s5: '5. Ce qui est important pour vous',
+      s5_help: 'Listez les fonctionnalités auxquelles vous pensez, et indiquez à quel point chacune compte pour vous.',
+      s6: '6. Vos contraintes',
+      s6_help: 'Tout ce qui peut influencer nos choix : budget, délais, obligations…',
+      footer: 'Vos réponses restent sur votre appareil — rien n\'est envoyé sur un serveur · Téléchargez-les puis partagez le fichier avec nous',
+    },
+    labels: {
+      client_name:         'Votre nom ou celui de votre structure',
+      contact_name:        'Qui sera notre interlocuteur principal ?',
+      activity_sector:     'Votre activité / secteur',
+      current_management:  "Comment gérez-vous ça aujourd'hui ?",
+      existing_tools:      'Utilisez-vous déjà des outils ?',
+      volume:              'Quel volume représente votre activité ?',
+      online_presence:     'Avez-vous déjà une présence en ligne ?',
+      frustrations:        "Qu'est-ce qui vous prend du temps ou vous agace aujourd'hui ?",
+      status_quo:          "Si rien ne change, qu'est-ce que ça donne dans 1 an ?",
+      success:             'Pour vous, à quoi ressemblerait une réussite ?',
+      priority_1:          "Si on ne devait faire qu'une seule chose en premier, ce serait quoi ?",
+      users:               'Qui utilisera ce projet ?',
+      special_cases:       'Y a-t-il des cas particuliers à prévoir ?',
+      booking_flow:        'Racontez-nous le déroulement idéal, étape par étape',
+      budget:              'Quel budget envisagez-vous ?',
+      deadline_constraint: 'Avez-vous une échéance en tête ?',
+      payment:             'Comment vos clients paieront-ils ?',
+      volume_perf:         "À quels pics d'activité faut-il s'attendre ?",
+      legal_rgpd:          'Avez-vous des obligations légales connues ?',
+      maintenance:         'Et après la mise en ligne ?',
+    },
+    placeholders: {
+      current_management:  'Ex : Je gère mes réservations par téléphone, SMS, cahier papier',
+      existing_tools:      'Ex : Agenda Google, Excel, ou rien du tout',
+      online_presence:     'Ex : Une page Facebook, mais pas de site',
+      frustrations:        'Ex : Les appels le week-end, les doubles réservations, les relances à faire à la main',
+      status_quo:          'Ex : Je continue à perdre du temps, je fais des erreurs de planning',
+      success:             'Ex : Je ne gère plus aucun appel, mes week-ends sont remplis à 80 %',
+      priority_1:          'Ex : Pouvoir prendre des réservations en ligne avec acompte',
+      users:               'Ex : Visiteurs (infos), clients (réservation), moi (gestion)',
+      special_cases:       "Ex : Acompte de 30 %, annulation possible jusqu'à 48h avant, caution de 500 €",
+      booking_flow:        "Ex : 1. La personne visite le site → 2. Elle regarde les disponibilités → 3. Elle remplit le formulaire → 4. Elle paie l'acompte → 5. Elle reçoit une confirmation par e-mail → 6. Je suis prévenu(e)",
+      budget:              'Ex : Moins de 30 €/mois tout compris',
+      deadline_constraint: 'Ex : Je voudrais que ce soit en ligne avant le 1er juillet',
+      payment:             'Ex : Carte bancaire, acompte de 30 %',
+      volume_perf:         'Ex : Beaucoup de visites en juillet-août',
+      legal_rgpd:          "Ex : Je ne sais pas trop ce qu'il faut prévoir niveau mentions légales / données personnelles",
+      maintenance:         "Ex : J'aimerais pouvoir modifier le contenu moi-même, être accompagné(e) au début",
+    },
+    md: {
+      title:    'Cadrage de projet',
+      dateLine: 'Réponses transmises le',
+      footer:   "*Réponses collectées avec l'outil de cadrage — à transmettre avant le rendez-vous.*",
+      body: [
+        ['h2',    '1. Vous'],
+        ['kv',    'Nom / structure',    'client_name'],
+        ['kv',    'Interlocuteur',      'contact_name'],
+        ['kv',    'Activité / secteur', 'activity_sector'],
+        ['h2',    "2. Comment ça se passe aujourd'hui"],
+        ['block', "Comment je gère ça aujourd'hui", 'current_management'],
+        ['block', 'Outils déjà utilisés',           'existing_tools'],
+        ['block', 'Volume estimé',                  'volume'],
+        ['block', 'Présence en ligne existante',    'online_presence'],
+        ['h2',    "3. Ce que j'attends"],
+        ['block', 'Ce qui prend du temps / agace',     'frustrations'],
+        ['block', 'Si rien ne change',                 'status_quo'],
+        ['block', 'À quoi ressemblerait une réussite', 'success'],
+        ['block', 'Priorité n°1',                      'priority_1'],
+        ['h2',    '4. Utilisateurs & parcours'],
+        ['block', 'Qui utilisera le projet',             'users'],
+        ['block', 'Déroulement idéal (étape par étape)', 'booking_flow'],
+        ['block', 'Cas particuliers',                    'special_cases'],
+        ['h2',    '5. Ce qui est important pour moi'],
+        ['moscow'],
+        ['h2',    '6. Contraintes'],
+        ['kv',    'Budget envisagé',    'budget'],
+        ['kv',    'Échéance souhaitée', 'deadline_constraint'],
+        ['kv',    'Paiement clients',   'payment'],
+        ['kv',    "Pics d'activité",    'volume_perf'],
+        ['gap'],
+        ['block', 'Obligations légales connues',  'legal_rgpd'],
+        ['block', 'Attentes après mise en ligne', 'maintenance'],
+      ],
+    },
+  },
+};
+
+const MODE = new URLSearchParams(location.search).get('mode') === 'client' ? 'client' : 'internal';
+const M    = MODES[MODE];
+
+// ── Constants ──────────────────────────────────────────────────────────────
 
 const SIMPLE_FIELDS = [
   'client_name', 'contact_name', 'activity_sector',
@@ -554,7 +797,8 @@ const DATE_FIELDS = ['recueil_date', 'validated_date'];
 
 const CHECKBOX_FIELDS = ['validation_mode_signature', 'validation_mode_mail'];
 
-const MOSCOW_OPTIONS = ['Must', 'Should', 'Could', "Won't"];
+/** Empty value = priority not chosen yet (default for new rows). */
+const MOSCOW_OPTIONS = ['', 'Must', 'Should', 'Could', "Won't"];
 
 const DEFAULT_JALONS = [
   { name: 'Cadrage',           content: 'Ce document validé',                     deadline: '', validated: false },
@@ -564,7 +808,41 @@ const DEFAULT_JALONS = [
   { name: 'Phase 2',           content: 'Could / Won\'t reportés',                deadline: '', validated: false },
 ];
 
+/** Field lists restricted to the elements kept in the active mode (set by applyMode). */
+let simpleFields = [], dateFields = [], checkboxFields = [], hasJalons = false;
+
 let _saveTimer = null;
+
+// ── Mode setup ─────────────────────────────────────────────────────────────
+
+/** Removes elements of the other mode and fills mode-specific texts. */
+function applyMode() {
+  document.querySelectorAll('[data-only]').forEach(el => {
+    if (el.dataset.only !== MODE) el.remove();
+  });
+  document.title = M.text.title;
+  document.querySelectorAll('[data-text]').forEach(el => { el.textContent = M.text[el.dataset.text]; });
+  Object.entries(M.labels).forEach(([id, text]) => { document.querySelector(`label[for="${id}"]`).textContent = text; });
+  Object.entries(M.placeholders).forEach(([id, text]) => { field(id).placeholder = text; });
+
+  const th = field('moscow_priority_th');
+  th.textContent = M.priorityColumn.label;
+  th.style.width = M.priorityColumn.width;
+
+  const legend = field('moscow_legend');
+  Object.entries(M.legend).forEach(([priority, meaning], i) => {
+    const span = document.createElement('span');
+    span.className = 'legend-' + priority.toLowerCase().replace("'", '');
+    span.textContent = M.priorities[priority];
+    legend.append(i ? ' · ' : '', span, ` = ${meaning}`);
+  });
+
+  const present = ids => ids.filter(id => field(id));
+  simpleFields   = present(SIMPLE_FIELDS);
+  dateFields     = present(DATE_FIELDS);
+  checkboxFields = present(CHECKBOX_FIELDS);
+  hasJalons      = !!field('jalons_tbody');
+}
 
 // ── Autosave ───────────────────────────────────────────────────────────────
 
@@ -583,31 +861,32 @@ function flushSave() {
 
 function persistState() {
   const data = {};
-  SIMPLE_FIELDS.forEach(id  => { data[id] = field(id).value; });
-  DATE_FIELDS.forEach(id    => { data[id] = field(id).value; });
-  CHECKBOX_FIELDS.forEach(id => { data[id] = field(id).checked; });
+  simpleFields.forEach(id   => { data[id] = field(id).value; });
+  dateFields.forEach(id     => { data[id] = field(id).value; });
+  checkboxFields.forEach(id => { data[id] = field(id).checked; });
   data.moscow = readMoscowRows();
-  data.jalons = readJalonRows();
+  if (hasJalons) data.jalons = readJalonRows();
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(M.storageKey, JSON.stringify(data));
   } catch (err) {
     console.warn('Autosave unavailable:', err);
   }
 }
 
 function restoreState() {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = localStorage.getItem(M.storageKey);
   if (!raw) { initDefaultJalons(); return; }
 
   let data;
   try { data = JSON.parse(raw); } catch { initDefaultJalons(); return; }
 
-  SIMPLE_FIELDS.forEach(id  => { if (data[id] != null) field(id).value = data[id]; });
-  DATE_FIELDS.forEach(id    => { if (data[id] != null) field(id).value = data[id]; });
-  CHECKBOX_FIELDS.forEach(id => { if (data[id] != null) field(id).checked = data[id]; });
+  simpleFields.forEach(id   => { if (data[id] != null) field(id).value = data[id]; });
+  dateFields.forEach(id     => { if (data[id] != null) field(id).value = data[id]; });
+  checkboxFields.forEach(id => { if (data[id] != null) field(id).checked = data[id]; });
 
   (data.moscow || []).forEach(r => appendMoscowRow(r.feature, r.priority));
 
+  if (!hasJalons) return;
   const jalons = (data.jalons && data.jalons.length) ? data.jalons : DEFAULT_JALONS;
   jalons.forEach(j => appendJalonRow(j.name, j.content, j.deadline, j.validated));
 }
@@ -615,24 +894,24 @@ function restoreState() {
 // ── Reset ──────────────────────────────────────────────────────────────────
 
 function resetForm() {
-  if (!confirm('Réinitialiser le formulaire ? Toutes les données saisies seront perdues.')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  SIMPLE_FIELDS.forEach(id  => { field(id).value   = ''; });
-  DATE_FIELDS.forEach(id    => { field(id).value   = ''; });
-  CHECKBOX_FIELDS.forEach(id => { field(id).checked = false; });
+  if (!confirm(M.resetConfirm)) return;
+  localStorage.removeItem(M.storageKey);
+  simpleFields.forEach(id   => { field(id).value   = ''; });
+  dateFields.forEach(id     => { field(id).value   = ''; });
+  checkboxFields.forEach(id => { field(id).checked = false; });
   field('moscow_tbody').innerHTML = '';
-  field('jalons_tbody').innerHTML = '';
+  if (hasJalons) field('jalons_tbody').innerHTML = '';
   initDefaultJalons();
 }
 
 // ── MoSCoW table ──────────────────────────────────────────────────────────
 
-function appendMoscowRow(featureVal = '', priorityVal = 'Must') {
+function appendMoscowRow(featureVal = '', priorityVal = '') {
   const tr = document.createElement('tr');
 
   // Feature input
   const tdFeature = makeTd();
-  const inp = makeInput('text', featureVal, 'Ex : Consulter le bien et les disponibilités');
+  const inp = makeInput('text', featureVal, M.featurePlaceholder);
   inp.classList.add('moscow-feature');
   inp.addEventListener('input', scheduleSave);
   tdFeature.appendChild(inp);
@@ -663,7 +942,12 @@ function applyPriorityStyle(sel) {
   sel.dataset.priority = sel.value;
 }
 
-// ── Jalons table ───────────────────────────────────────────────────────────
+/** Display label of a priority in the active mode ('' = not chosen yet). */
+function priorityLabel(priority, emptyLabel) {
+  return priority ? (M.priorities[priority] || priority) : emptyLabel;
+}
+
+// ── Jalons table (internal mode only) ──────────────────────────────────────
 
 function appendJalonRow(nameVal = '', contentVal = '', deadlineVal = '', validatedVal = false) {
   const tr = document.createElement('tr');
@@ -710,13 +994,14 @@ function readJalonRows() {
 }
 
 function initDefaultJalons() {
+  if (!hasJalons) return;
   DEFAULT_JALONS.forEach(j => appendJalonRow(j.name, j.content, j.deadline, j.validated));
 }
 
 // ── Markdown export ────────────────────────────────────────────────────────
 
 /**
- * Builds the full cadrage document as Markdown.
+ * Builds the cadrage document as Markdown, following the active mode's `md.body`.
  * @param {boolean} includeInternalNotes - whether to append the internal notes section
  */
 function buildMarkdown(includeInternalNotes) {
@@ -725,93 +1010,63 @@ function buildMarkdown(includeInternalNotes) {
   const lines = [];
 
   const push = (...rows) => rows.forEach(r => lines.push(r));
-  const h2   = title => push('', `## ${title}`, '');
-  const kv   = (label, id) => push(`- **${label} :** ${val(id) || '—'}`);
+  const rule = () => push('', '---', '');
 
-  push(`# Cadrage projet — ${clientName}`, '');
-  push(`*Document généré le ${genDate}*`, '');
+  push(`# ${M.md.title} — ${clientName}`, '');
+  push(`*${M.md.dateLine} ${genDate}*`, '');
   push('---', '');
-  push('## PARTIE 1 — RECUEIL DU BESOIN');
 
-  // §1
-  h2('1. Contexte client');
-  push(
-    `- **Client :** ${val('client_name') || '—'}`,
-    `- **Interlocuteur :** ${val('contact_name') || '—'}`,
-    `- **Activité / secteur :** ${val('activity_sector') || '—'}`,
-    `- **Date du recueil :** ${fmtDate(val('recueil_date'))}`,
-  );
-
-  // §2
-  h2('2. Situation actuelle');
-  multiline('Comment gère-t-il aujourd\'hui ?', 'current_management');
-  multiline('Quels outils déjà ?',               'existing_tools');
-  multiline('Volume estimé',                     'volume');
-  multiline('Présence en ligne existante',        'online_presence');
-
-  // §3
-  h2('3. Problèmes & objectifs');
-  multiline('Ce qui frustre',                    'frustrations');
-  multiline('Si rien ne change',                 'status_quo');
-  multiline('À quoi ressemble le succès ?',      'success');
-  multiline('Priorité n°1',                      'priority_1');
-
-  // §4
-  h2('4. Utilisateurs & parcours');
-  multiline('Qui sont les utilisateurs ?',       'users');
-  multiline('Déroulement d\'une réservation réussie', 'booking_flow');
-  multiline('Cas particuliers',                  'special_cases');
-
-  push('', '---', '', '## PARTIE 2 — CADRAGE DU PÉRIMÈTRE');
-
-  // §5 MoSCoW
-  h2('5. Périmètre fonctionnel (MoSCoW)');
-  push('| Fonctionnalité | Priorité |', '|----------------|----------|');
-  const moscow = readMoscowRows();
-  if (moscow.length === 0) {
-    push('| — | — |');
-  } else {
-    moscow.forEach(r => push(`| ${mdCell(r.feature)} | ${r.priority} |`));
-  }
-
-  // §6
-  h2('6. Contraintes & exigences non-fonctionnelles');
-  kv('Budget',                 'budget');
-  kv('Délais',                 'deadline_constraint');
-  kv('Paiement',               'payment');
-  kv('Légal / RGPD',           'legal_rgpd');
-  kv('Maintenance',            'maintenance');
-  kv('Volumétrie / performance', 'volume_perf');
-
-  // §7 Jalons
-  h2('7. Livrables & jalons');
-  push('| Jalon | Contenu livré | Échéance | Validé |', '|-------|---------------|----------|--------|');
-  readJalonRows().forEach(j => {
-    push(`| ${mdCell(j.name)} | ${mdCell(j.content)} | ${fmtDate(j.deadline)} | ${j.validated ? '✅' : '☐'} |`);
+  M.md.body.forEach(([kind, label, id]) => {
+    switch (kind) {
+      case 'part':       push(`## ${label}`); break;
+      case 'rule':       rule(); break;
+      case 'gap':        push(''); break;
+      case 'h2':         push('', `## ${label}`, ''); break;
+      case 'kv':         push(`- **${label} :** ${val(id) || '—'}`); break;
+      case 'date':       push(`- **${label} :** ${fmtDate(val(id))}`); break;
+      case 'block':      push(`**${label}**`, val(id) || '—', ''); break;
+      case 'moscow':     pushMoscow(); break;
+      case 'jalons':     pushJalons(); break;
+      case 'validation': pushValidation(); break;
+    }
   });
 
-  // §8
-  h2('8. Validation');
-  push(`- **Périmètre validé le :** ${fmtDate(val('validated_date'))}`);
-  const modes = [];
-  if (field('validation_mode_signature').checked) modes.push('Signature');
-  if (field('validation_mode_mail').checked)      modes.push('Mail de confirmation');
-  push(`- **Mode :** ${modes.length ? modes.join(', ') : '—'}`);
-  push('', '> Toute demande hors périmètre fera l\'objet d\'un avenant ou sera traitée en phase ultérieure.');
-
   if (includeInternalNotes) {
-    push('', '---', '');
+    rule();
     push('## Notes de décision (interne / soutenance)', '');
     push(val('internal_notes') || '—');
   }
 
-  push('', '---', '', '*Document généré avec l\'outil de cadrage client.*');
+  rule();
+  push(M.md.footer);
 
   return lines.join('\n');
 
-  /** Appends a labelled multiline block */
-  function multiline(label, id) {
-    push(`**${label}**`, val(id) || '—', '');
+  /** Appends the MoSCoW table, skipping rows without a feature. */
+  function pushMoscow() {
+    const col = M.priorityColumn.label;
+    push(`| Fonctionnalité | ${col} |`, `|----------------|${'-'.repeat(col.length + 2)}|`);
+    const rows = readMoscowRows().filter(r => r.feature.trim());
+    if (rows.length === 0) {
+      push('| — | — |');
+    } else {
+      rows.forEach(r => push(`| ${mdCell(r.feature)} | ${priorityLabel(r.priority, 'À choisir')} |`));
+    }
+  }
+
+  function pushJalons() {
+    push('| Jalon | Contenu livré | Échéance | Validé |', '|-------|---------------|----------|--------|');
+    readJalonRows().forEach(j => {
+      push(`| ${mdCell(j.name)} | ${mdCell(j.content)} | ${fmtDate(j.deadline)} | ${j.validated ? '✅' : '☐'} |`);
+    });
+  }
+
+  function pushValidation() {
+    const modes = [];
+    if (field('validation_mode_signature').checked) modes.push('Signature');
+    if (field('validation_mode_mail').checked)      modes.push('Mail de confirmation');
+    push(`- **Mode :** ${modes.length ? modes.join(', ') : '—'}`);
+    push('', '> Toute demande hors périmètre fera l\'objet d\'un avenant ou sera traitée en phase ultérieure.');
   }
 }
 
@@ -819,7 +1074,7 @@ function downloadMarkdown(includeInternalNotes) {
   const md       = buildMarkdown(includeInternalNotes);
   const slug     = (val('client_name') || 'client')
                      .toLowerCase()
-                     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                     .normalize('NFD').replace(/[̀-ͯ]/g, '')
                      .replace(/[^a-z0-9]+/g, '-')
                      .replace(/^-|-$/g, '');
   const dateStr  = new Date().toISOString().slice(0, 10);
@@ -865,11 +1120,12 @@ function makeInput(type, value, placeholder) {
   return el;
 }
 
+/** Builds the priority select; option texts follow the active mode. */
 function makeSelect(options, selected) {
   const sel = document.createElement('select');
   options.forEach(opt => {
     const o = document.createElement('option');
-    o.value = opt; o.textContent = opt;
+    o.value = opt; o.textContent = priorityLabel(opt, 'à choisir');
     if (opt === selected) o.selected = true;
     sel.appendChild(o);
   });
@@ -886,24 +1142,21 @@ function makeDeleteBtn(onClick) {
 // ── Init ───────────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Attach change listeners to simple fields
-  SIMPLE_FIELDS.forEach(id => {
-    field(id)?.addEventListener('input', scheduleSave);
-  });
-  DATE_FIELDS.forEach(id => {
-    field(id)?.addEventListener('change', scheduleSave);
-  });
-  CHECKBOX_FIELDS.forEach(id => {
-    field(id)?.addEventListener('change', scheduleSave);
-  });
+  applyMode();
+
+  // Attach change listeners to fields
+  simpleFields.forEach(id   => { field(id).addEventListener('input',  scheduleSave); });
+  dateFields.forEach(id     => { field(id).addEventListener('change', scheduleSave); });
+  checkboxFields.forEach(id => { field(id).addEventListener('change', scheduleSave); });
 
   // Dynamic table buttons
   field('btn_add_moscow').addEventListener('click', () => { appendMoscowRow(); scheduleSave(); });
-  field('btn_add_jalon').addEventListener('click',  () => { appendJalonRow();  scheduleSave(); });
+  field('btn_add_jalon')?.addEventListener('click', () => { appendJalonRow(); scheduleSave(); });
 
-  // Export & reset buttons
-  field('btn_export_client').addEventListener('click', () => downloadMarkdown(false));
-  field('btn_export_full').addEventListener('click',   () => downloadMarkdown(true));
+  // Export & reset buttons (each exists in one mode only, except reset)
+  field('btn_export_client')?.addEventListener('click', () => downloadMarkdown(false));
+  field('btn_export_full')?.addEventListener('click',   () => downloadMarkdown(true));
+  field('btn_export')?.addEventListener('click',        () => downloadMarkdown(false));
   field('btn_reset').addEventListener('click', resetForm);
 
   // Restore persisted state (or seed default jalons)
