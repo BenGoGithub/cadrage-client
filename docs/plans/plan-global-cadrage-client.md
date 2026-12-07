@@ -45,11 +45,12 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 - Choisir et acheter le domaine, puis déployer main sur le sous-domaine (cPanel, Git Version Control, clé de déploiement SSH en lecture seule).
 - Passer le dépôt en privé une fois le déploiement vérifié (GitHub Pages s'arrête alors).
 
-### GT2 — Fusionner les deux pages HTML · Architecture + Dev
+### GT2 — Fusionner les deux pages HTML · Architecture + Dev · fait le 2026-12-07 (bf9f58a)
 
 - Une seule page, mode client activé par paramètre d'URL (`?mode=client`), sans données dans l'URL.
 - index.html devient une page d'accueil à deux liens (outil interne / version client).
 - Préalable à GT3 et GT4 : chaque évolution ne sera faite qu'une fois.
+- client.html est gardé comme redirection vers ?mode=client, pour les liens déjà envoyés.
 
 ### GT3 — Import/export JSON · Dev
 
