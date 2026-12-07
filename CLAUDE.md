@@ -33,9 +33,9 @@ Fichier de référence lu à chaque session.
 - **Objectif** : cadrer un projet web client avant développement, réutilisable sur tous les futurs clients
 - **Stack** : HTML / CSS / JS vanilla, zéro dépendance, zéro backend, CSS et JS inline dans chaque page
 - **Structure** :
-  - `cadrage-client.html` — outil interne complet (sections 1–8 + notes de décision)
-  - `client.html` — version allégée à envoyer au client (sans notes internes)
-  - `index.html` — copie de `cadrage-client.html` servie à la racine du site
+  - `cadrage-client.html` — page unique, deux modes : outil interne complet (sections 1–8 + notes de décision) par défaut, version client avec `?mode=client` (sections 1–6, sans notes internes). Les textes propres à chaque mode sont dans la table `MODES` du script.
+  - `index.html` — page d'accueil à deux liens (outil interne, version client)
+  - `client.html` — redirection vers `cadrage-client.html?mode=client` (anciens liens envoyés aux clients)
   - `cadrage-projet-client.md` — canevas source / spec des 8 sections (seule spec de référence)
   - `docs/plans/` — plans d'évolution
   - `docs/decisions/` — décisions propres à l'outil
@@ -51,7 +51,7 @@ Fichier de référence lu à chaque session.
 - Flux montant : `feat/*` | `fix/*` | `docs/*` | `chore/*` → `actualisation` → `main`
 - Fusion en squash vers `actualisation` ; Ben seul mergeur vers `main`
 - Pas de `--no-verify`, pas de force-push sans validation explicite
-- Toute évolution touchant `cadrage-client.html` est reportée dans `index.html` (et dans `client.html` si la logique est partagée)
+- Toute évolution de l'outil se fait dans `cadrage-client.html` seul : `index.html` et `client.html` ne contiennent aucune logique
 
 ---
 
