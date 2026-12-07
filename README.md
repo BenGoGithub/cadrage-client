@@ -63,7 +63,7 @@ Aucune configuration serveur requise : les pages sont statiques.
 | `cadrage-client.html` | Page unique à deux modes (HTML + CSS + JS inline) : outil interne complet par défaut, version client avec `?mode=client` |
 | `index.html` | Page d'accueil servie à la racine : un lien vers l'outil interne, un vers la version client |
 | `client.html` | Redirection vers `cadrage-client.html?mode=client`, pour les liens déjà envoyés |
-| `cadrage-projet-client.md` | Canevas source — spec des 8 sections |
+| `cadrage-projet-client.md` | Canevas source — spec des 9 sections (version 2) |
 | `docs/plans/` | Plans d'évolution de l'outil |
 | `docs/decisions/` | Décisions propres à l'outil |
 
