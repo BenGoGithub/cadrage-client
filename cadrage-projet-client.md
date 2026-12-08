@@ -40,7 +40,7 @@
 | Interlocuteur principal | Qui sera notre interlocuteur principal ? | contact_name | *Prénom Nom, gérant(e)* |
 | Activité / secteur | Votre activité / secteur | activity_sector | *Commerce de proximité* |
 | Date du recueil | (interne) | recueil_date | |
-| Moyen de contact préféré | Comment préférez-vous être recontacté(e) ? | nouveau | *Type au choix : e-mail, téléphone ou autre, puis la valeur* |
+| Moyen de contact préféré | Comment préférez-vous être recontacté(e) ? | contact_type, contact_value | *Type au choix : e-mail, téléphone ou autre, puis la valeur* |
 
 **Règle RGPD du champ « moyen de contact »** (RGPD art. 13.2.a : la durée de conservation est indiquée au moment de la collecte)
 
