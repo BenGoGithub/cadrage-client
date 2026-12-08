@@ -119,6 +119,10 @@ main {
 }
 
 /* ── Field grids ── */
+.contact-grid { margin-top: 1rem; }
+.contact-row { display: flex; gap: .5rem; }
+.contact-row select { width: 10rem; flex: none; }
+.field-help { font-size: .78rem; color: var(--muted); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .grid-1 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 
@@ -394,7 +398,19 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
         <input type="date" id="recueil_date">
       </div>
     </div>
-    <!-- Preferred contact field: hidden until the retention period (decision D6) is set. -->
+    <!-- Preferred contact: one channel chosen by the client; retention period from decision D6. -->
+    <div class="grid-1 contact-grid">
+      <div class="field" data-q="contact_value">
+        <label for="contact_value"></label>
+        <div class="contact-row">
+          <select id="contact_type" aria-label="Type de contact">
+            <option value="">Type ?</option><option>E-mail</option><option>Téléphone</option><option>Autre</option>
+          </select>
+          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen">
+        </div>
+        <p class="field-help">Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés 3 ans après notre dernier échange, puis supprimés.</p>
+      </div>
+    </div>
   </section>
 
   <!-- §2 Situation actuelle -->
@@ -736,6 +752,7 @@ const MODES = {
     labels: {
       client_name:         'Client (nom ou structure)',
       contact_name:        'Interlocuteur principal',
+      contact_value:       'Moyen de contact préféré',
       activity_sector:     'Activité / secteur',
       current_management:  "Comment gère-t-il aujourd'hui ?",
       existing_tools:      'Quels outils déjà ?',
@@ -771,6 +788,7 @@ const MODES = {
         ['h2',    '1. Contexte client'],
         ['kv',    'Client',             'client_name'],
         ['kv',    'Interlocuteur',      'contact_name'],
+        ['contact', 'Moyen de contact'],
         ['kv',    'Activité / secteur', 'activity_sector'],
         ['date',  'Date du recueil',    'recueil_date'],
         ['h2',    '2. Situation actuelle'],
@@ -859,6 +877,7 @@ const MODES = {
     labels: {
       client_name:         'Votre nom ou celui de votre structure',
       contact_name:        'Qui sera notre interlocuteur principal ?',
+      contact_value:       'Comment préférez-vous être recontacté(e) ?',
       activity_sector:     'Votre activité / secteur',
       current_management:  "Comment gérez-vous ça aujourd'hui ?",
       existing_tools:      'Utilisez-vous déjà des outils ?',
@@ -892,6 +911,7 @@ const MODES = {
         ['h2',    '1. Vous'],
         ['kv',    'Nom / structure',    'client_name'],
         ['kv',    'Interlocuteur',      'contact_name'],
+        ['contact', 'Moyen de contact préféré'],
         ['kv',    'Activité / secteur', 'activity_sector'],
         ['h2',    "2. Comment ça se passe aujourd'hui"],
         ['block', "Comment je gère ça aujourd'hui", 'current_management'],
@@ -972,7 +992,7 @@ const BUDGET_FIELDS = [
 ];
 
 const SIMPLE_FIELDS = [
-  'client_name', 'contact_name', 'activity_sector',
+  'client_name', 'contact_name', 'contact_type', 'contact_value', 'activity_sector',
   'current_management', 'existing_tools', 'volume', 'online_presence',
   'frustrations', 'status_quo', 'success', 'priority_1',
   'users', 'booking_flow', 'special_cases', 'user_documents',
@@ -1564,6 +1584,7 @@ function buildMarkdown(includeInternalNotes) {
       case 'h2':         push('', `## ${label}`, ''); break;
       case 'kv':         push(`- **${label} :** ${answer(id)}`); break;
       case 'date':       push(`- **${label} :** ${fmtDate(val(id))}`); break;
+      case 'contact':    push(`- **${label} :** ${answer('contact_value', contactText())}`); break;
       case 'block':      push(`**${label}**`, answer(id), ''); break;
       case 'moscow':     pushMoscow(); break;
       case 'budget':     pushBudget(label); break;
@@ -1654,6 +1675,11 @@ function buildMarkdown(includeInternalNotes) {
       table(['Section', 'Question', 'Précision'], unknowns.map(u => [`§${u.section}`, u.question, u.note]));
     }
   }
+}
+
+/** Preferred contact as "Type : value", or the value alone when no type is chosen. */
+function contactText() {
+  return [val('contact_type'), val('contact_value')].filter(Boolean).join(' : ');
 }
 
 function downloadMarkdown(includeInternalNotes) {
