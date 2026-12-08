@@ -363,6 +363,8 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
     <button id="btn_export_full"   class="btn-primary"   data-only="internal">⬇ Export complet</button>
     <button id="btn_export"        class="btn-primary"   data-only="client">⬇ Télécharger mes réponses</button>
     <button id="btn_save_file"     class="btn-secondary" data-text="saveFile"></button>
+    <button id="btn_open_file"     class="btn-secondary" data-text="openFile"></button>
+    <input  id="open_file_input"   type="file" accept=".json,application/json" hidden>
     <button id="btn_reset"         class="btn-danger"    data-text="reset"></button>
   </div>
 </header>
@@ -716,6 +718,7 @@ const MODES = {
   internal: {
     storageKey: 'cadrage_client_v1',
     resetConfirm: 'Réinitialiser le formulaire ? Toutes les données saisies seront perdues.',
+    openConfirm:  'Ouvrir ce dossier ? La saisie en cours sera remplacée.',
     unknownLabel: 'À confirmer',
     notePlaceholder: 'Précision (ex : à vérifier auprès du comptable)',
     featurePlaceholder: 'Ex : Formulaire de demande',
@@ -734,6 +737,7 @@ const MODES = {
       subtitle: 'Formulaire de recueil et cadrage — à valider avec le client avant développement',
       reset:    '↺ Réinitialiser',
       saveFile: '💾 Sauvegarder le dossier',
+      openFile: '📂 Ouvrir un dossier',
       s1: '1. Contexte client',
       s2: '2. Situation actuelle',
       s2_help: "Comprendre l'existant révèle le vrai besoin.",
@@ -842,6 +846,7 @@ const MODES = {
   client: {
     storageKey: 'cadrage_client_autonome_v1',
     resetConfirm: 'Recommencer à zéro ? Toutes vos réponses seront effacées.',
+    openConfirm:  'Ouvrir ce dossier ? Vos réponses actuelles seront remplacées.',
     unknownLabel: 'Je ne sais pas encore',
     notePlaceholder: 'Une précision ? (ex : à vérifier auprès du comptable)',
     featurePlaceholder: 'Ex : Pouvoir faire une demande en ligne',
@@ -860,6 +865,7 @@ const MODES = {
       subtitle: 'Quelques minutes pour nous aider à bien comprendre votre besoin avant notre rendez-vous',
       reset:    '↺ Recommencer',
       saveFile: '💾 Enregistrer mon dossier',
+      openFile: '📂 Ouvrir un dossier',
       s1: '1. Vous',
       s2: "2. Comment ça se passe aujourd'hui ?",
       s2_help: 'Ces détails nous aident à bien cerner votre quotidien.',
@@ -1710,6 +1716,43 @@ function downloadCaseFile() {
   downloadFile(JSON.stringify(file, null, 2), 'json', 'application/json');
 }
 
+const FILE_ERRORS = {
+  unreadable: "Ce fichier n'est pas un dossier de cadrage lisible.",
+  tooRecent:  "Ce dossier vient d'une version plus récente de l'outil : mettez la page à jour puis réessayez.",
+};
+
+/** Replaces the form with a case file, after checks and confirmation. */
+async function openCaseFile(file) {
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); } catch { parsed = null; }
+  const error = caseFileError(parsed);
+  if (error) { alert(FILE_ERRORS[error]); return; }
+  if (localStorage.getItem(M.storageKey) && !confirm(M.openConfirm)) return;
+
+  clearTimeout(_saveTimer);
+  _saveTimer = null;
+  try {
+    clearForm();
+    applyData(parsed.data);
+  } catch (err) {
+    console.warn('Case file rejected:', err);
+    clearForm();
+    restoreState();
+    alert(FILE_ERRORS.unreadable);
+    return;
+  }
+  persistState();
+}
+
+/** Key of FILE_ERRORS when the parsed file cannot be opened, otherwise null. */
+function caseFileError(file) {
+  const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (!isObject(file) || file.format !== FILE_FORMAT || !isObject(file.data)) return 'unreadable';
+  if (!Number.isInteger(file.schemaVersion) || file.schemaVersion < 1)       return 'unreadable';
+  if (file.schemaVersion > FILE_VERSION)                                      return 'tooRecent';
+  return null;
+}
+
 /** Downloads `content` as cadrage-<client>-<date>.<ext>. */
 function downloadFile(content, ext, mime) {
   const slug     = (val('client_name') || 'client')
@@ -1797,6 +1840,12 @@ document.addEventListener('DOMContentLoaded', () => {
   field('btn_export_full')?.addEventListener('click',   () => downloadMarkdown(true));
   field('btn_export')?.addEventListener('click',        () => downloadMarkdown(false));
   field('btn_save_file').addEventListener('click', downloadCaseFile);
+  field('btn_open_file').addEventListener('click', () => field('open_file_input').click());
+  field('open_file_input').addEventListener('change', async e => {
+    const [file] = e.target.files;
+    e.target.value = '';
+    if (file) await openCaseFile(file);
+  });
   field('btn_reset').addEventListener('click', resetForm);
 
   // Restore persisted state (or seed default jalons)
