@@ -52,14 +52,14 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 - Préalable à GT3 et GT4 : chaque évolution ne sera faite qu'une fois.
 - client.html est gardé comme redirection vers ?mode=client, pour les liens déjà envoyés.
 
-### GT3 — Import/export JSON · Dev · code proposé en pull request (format : `docs/schema-cadrage-v1.md`)
+### GT3 — Import/export JSON · Dev · fait le 2026-12-08 (a53bb23, format : `docs/schema-cadrage-v1.md`)
 
 - Export « Sauvegarder le dossier » et import « Ouvrir un dossier » (format versionné).
 - La version client exporte le même JSON ; l'outil interne l'importe sans ressaisie.
 - Le schéma JSON versionné sert de contrat à POST /cadrage/submit (première étape de la tâche ouverte : schéma, codes de réponse, jeton anti-robot).
 - L'endpoint lui-même reste une tâche nextcloud-middleware, à faire après GT3, hébergé sur o2switch.
 
-### GT4 — Traçabilité · Dev · page alignée sur le canevas version 2 (PR en revue)
+### GT4 — Traçabilité · Dev · page alignée sur le canevas version 2 le 2026-12-07 (b2f2773)
 
 - Canevas `cadrage-projet-client.md` mis à jour d'abord (seule spec de référence).
 - Case « inconnu / à confirmer » par réponse et liste des inconnues dans l'export.
