@@ -45,8 +45,8 @@
 **Règle RGPD du champ « moyen de contact »** (RGPD art. 13.2.a : la durée de conservation est indiquée au moment de la collecte)
 
 - Un seul moyen de contact, au choix du client (minimisation).
-- Le champ reste masqué tant que la durée de conservation (décision D6 du plan global) n'est pas fixée.
-- Mention affichée sous le champ : « Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés [durée D6], puis supprimés. »
+- Durée de conservation : 3 ans après le dernier contact, puis suppression (décision D6 du plan global, 2026-12-08).
+- Mention affichée sous le champ : « Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés 3 ans après notre dernier échange, puis supprimés. »
 
 ---
 
@@ -215,6 +215,6 @@
 
 ---
 
-## Point ouvert
+## Conservation des données
 
-Durée de conservation des cadrages et du moyen de contact : décision D6 du plan global (`docs/plans/plan-global-cadrage-client.md`). Tant qu'elle n'est pas fixée, le champ « Moyen de contact préféré » reste masqué et sa mention n'est pas affichée.
+Cadrages (fichiers et exports) et moyen de contact : conservés en local, hors dépôt, 3 ans après le dernier contact avec le client, puis supprimés. Source : décision D6 du plan global (`docs/plans/plan-global-cadrage-client.md`), tranchée le 2026-12-08.

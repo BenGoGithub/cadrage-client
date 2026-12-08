@@ -1,6 +1,6 @@
 # Plan global — cadrage-client
 
-Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-07
+Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-08
 
 ## TL;DR
 
@@ -30,7 +30,7 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 | D3 | Où publier l'outil | Sous-domaine du futur domaine (ex. cadrage.domaine.fr) sur l'offre o2switch Cloud, déployé depuis main. Dépôt passé en privé après le déploiement vérifié ; GitHub Pages s'arrête alors | Domaine pro, hébergement en France, à côté du Nextcloud. Un push sur actualisation (staging) ne doit jamais être public |
 | D4 | POST /cadrage/submit (ADR-010, sur nextcloud-middleware) | Garder, mais après GT3 : le schéma JSON de l'outil devient le contrat de l'endpoint | L'outil reste « zéro backend » (l'endpoint vit dans le middleware). Un seul format pour le fichier et l'envoi ; en attendant, le client envoie son fichier JSON |
 | D5 | Où consigner les décisions de l'outil | docs/decisions/ dans cadrage-client | Les décisions vivent avec le code ; Productivity garde le routage |
-| D6 | Conservation des données client | Fichiers JSON conservés en local, hors dépôt, supprimés X mois après la fin du projet client | RGPD : durée de conservation à fixer et à annoncer au client. Rien n'est conservé hors du poste de Ben. |
+| D6 | Conservation des données client | Tranchée le 2026-12-08 : cadrages (fichiers JSON et exports) et moyen de contact conservés en local, hors dépôt, 3 ans après le dernier contact avec le client, puis supprimés | Repère : référentiel CNIL « gestion des activités commerciales », §7 (prospects : 3 ans après la collecte ou le dernier contact), pas un avis juridique. Durée annoncée au client sous le champ « moyen de contact » (RGPD art. 13.2.a). Rien n'est conservé hors du poste. |
 | D7 | CLI-01 et CADR-AGENT | CLI-01 : suivi hors de ce dépôt. CADR-AGENT : grande tâche future de cadrage-client (v3) | Aujourd'hui aucun des deux n'est suivi dans Nextcloud |
 
 ## 4. Grandes tâches (5)
@@ -65,7 +65,7 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 - Case « inconnu / à confirmer » par réponse et liste des inconnues dans l'export.
 - Notes de décision au format fixe : décision, raison, date, à revoir si.
 - Colonne « pourquoi / source » dans le MoSCoW ; compteur Must/Should/Could/Won't ; heure de dernière sauvegarde.
-- Fait avant GT3 : le schéma JSON naîtra avec les états de réponse et les champs du canevas version 2. Reste le champ « moyen de contact », masqué tant que D6 n'est pas fixée.
+- Fait avant GT3 : le schéma JSON naîtra avec les états de réponse et les champs du canevas version 2. Reste le champ « moyen de contact » : D6 étant fixée (2026-12-08), il s'affiche avec sa mention dans GT3.
 
 ### GT5 — Valider sur le terrain (CLI-01) · priorité Moyenne
 
