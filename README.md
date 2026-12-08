@@ -21,6 +21,8 @@ HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN
 - **Jalons** : table préremplie avec les 5 étapes standard, éditables
 - **Notes de décision** : date, décision, raison, source, à revoir si
 - **Autosave** : sauvegarde silencieuse dans `localStorage` (debounce 300 ms, écriture forcée à la fermeture de l'onglet), heure de dernière sauvegarde affichée ; les saisies faites avant la version 2 sont reprises
+- **Dossier JSON** : « Sauvegarder le dossier » enregistre tout le cadrage dans un fichier versionné ; « Ouvrir un dossier » le recharge, dans les deux modes (format : `docs/schema-cadrage-v1.md`). Le client envoie son dossier, l'outil interne l'ouvre sans ressaisie
+- **Moyen de contact** : un seul, au choix du client, avec la mention de durée de conservation
 - **Export client** : Markdown des sections 1–9 et de la liste des inconnues
 - **Export complet** : export client + notes de décision internes
 - **Version client** : formulaire allégé à envoyer au client, avec conseil de dictée vocale
@@ -38,7 +40,7 @@ flowchart TD
         P1["Partie 1 : Recueil du besoin<br/>1. Contexte client<br/>2. Situation actuelle<br/>3. Problèmes et objectifs<br/>4. Utilisateurs et parcours"]
         P2["Partie 2 : Cadrage du périmètre<br/>5. Périmètre MoSCoW<br/>6. Contraintes et non-fonctionnel<br/>7. Après la mise en ligne<br/>8. Livrables et jalons"]
         V["9. Validation client<br/>signature ou mail de confirmation"]
-        E["Export<br/>Markdown client, Markdown complet, PDF"]
+        E["Export<br/>Markdown client, Markdown complet, PDF, dossier JSON"]
         P1 --> P2 --> V --> E
     end
 
@@ -68,17 +70,18 @@ Aucune configuration serveur requise : les pages sont statiques.
 | `index.html` | Page d'accueil servie à la racine : un lien vers l'outil interne, un vers la version client |
 | `client.html` | Redirection vers `cadrage-client.html?mode=client`, pour les liens déjà envoyés |
 | `cadrage-projet-client.md` | Canevas source — spec des 9 sections (version 2) |
+| `docs/schema-cadrage-v1.md` | Format du dossier JSON (version 1) |
 | `docs/plans/` | Plans d'évolution de l'outil |
 | `docs/decisions/` | Décisions propres à l'outil |
 
 ## Réinitialiser entre deux clients
 
 Bouton **↺ Réinitialiser** dans l'en-tête → vide le `localStorage` et repart de zéro.
-Exporter le cadrage avant toute réinitialisation.
+Sauvegarder le dossier avant toute réinitialisation ; « Ouvrir un dossier » permet de reprendre un client plus tard.
 
 ## Données client
 
-Les données saisies restent dans le navigateur. Aucun cadrage rempli ni export ne doit être commité : ils sont conservés hors dépôt, en local.
+Les données saisies restent dans le navigateur. Aucun cadrage rempli, dossier JSON ni export ne doit être commité : ils sont conservés hors dépôt, en local, 3 ans après le dernier contact avec le client, puis supprimés.
 
 ## Licence
 

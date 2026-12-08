@@ -52,7 +52,7 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 - Préalable à GT3 et GT4 : chaque évolution ne sera faite qu'une fois.
 - client.html est gardé comme redirection vers ?mode=client, pour les liens déjà envoyés.
 
-### GT3 — Import/export JSON · Dev
+### GT3 — Import/export JSON · Dev · code proposé en pull request (format : `docs/schema-cadrage-v1.md`)
 
 - Export « Sauvegarder le dossier » et import « Ouvrir un dossier » (format versionné).
 - La version client exporte le même JSON ; l'outil interne l'importe sans ressaisie.
