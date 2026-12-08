@@ -1221,7 +1221,8 @@ function flushSave() {
   persistState();
 }
 
-function persistState() {
+/** Every answer of the form, as saved in the browser and in the case file. */
+function collectData() {
   const data = {};
   simpleFields.forEach(id   => { data[id] = field(id).value; });
   dateFields.forEach(id     => { data[id] = field(id).value; });
@@ -1234,7 +1235,11 @@ function persistState() {
     data.decisions = readDecisionRows();
     data.unknowns  = unknownMeta;
   }
-  data.savedAt = new Date().toISOString();
+  return data;
+}
+
+function persistState() {
+  const data = { ...collectData(), savedAt: new Date().toISOString() };
   try {
     localStorage.setItem(M.storageKey, JSON.stringify(data));
     showLastSaved(data.savedAt);
@@ -1264,10 +1269,16 @@ function restoreState() {
   const raw = localStorage.getItem(M.storageKey);
   let data = null;
   if (raw) {
-    try { data = migrate(JSON.parse(raw)); } catch { data = null; }
+    try { data = JSON.parse(raw); } catch { data = null; }
   }
   if (!data) { initDefaults(); refreshUnknowns(); updateCounter(); showLastSaved(null); return; }
+  applyData(data);
+  showLastSaved(data.savedAt);
+}
 
+/** Fills an empty form with saved data (older formats are migrated first). */
+function applyData(raw) {
+  const data = migrate(raw);
   simpleFields.forEach(id   => { if (data[id] != null) field(id).value = data[id]; });
   dateFields.forEach(id     => { if (data[id] != null) field(id).value = data[id]; });
   checkboxFields.forEach(id => { if (data[id] != null) field(id).checked = data[id]; });
@@ -1284,7 +1295,6 @@ function restoreState() {
   }
   refreshUnknowns();
   updateCounter();
-  showLastSaved(data.savedAt);
 }
 
 // ── Reset ──────────────────────────────────────────────────────────────────
@@ -1294,6 +1304,15 @@ function resetForm() {
   clearTimeout(_saveTimer);
   _saveTimer = null;
   localStorage.removeItem(M.storageKey);
+  clearForm();
+  initDefaults();
+  refreshUnknowns();
+  updateCounter();
+  showLastSaved(null);
+}
+
+/** Empties every field and table, without touching the saved data. */
+function clearForm() {
   simpleFields.forEach(id   => { field(id).value   = ''; });
   dateFields.forEach(id     => { field(id).value   = ''; });
   checkboxFields.forEach(id => { field(id).checked = false; });
@@ -1301,10 +1320,6 @@ function resetForm() {
   writeAfter({});
   ['moscow_tbody', 'jalons_tbody', 'decisions_tbody'].forEach(id => { if (field(id)) field(id).innerHTML = ''; });
   unknownMeta = {};
-  initDefaults();
-  refreshUnknowns();
-  updateCounter();
-  showLastSaved(null);
 }
 
 function initDefaults() {
