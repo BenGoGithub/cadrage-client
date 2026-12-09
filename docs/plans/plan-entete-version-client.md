@@ -1,6 +1,6 @@
 # Plan — alléger l'en-tête de la version client
 
-Estimé : 1 séance · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09 · Statut : points ouverts tranchés le 2026-12-09, code après accord sur le plan
+Estimé : 1 séance · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09 · Statut : plan accepté le 2026-12-09, code écrit sur la même branche
 
 ## TL;DR
 
@@ -50,7 +50,7 @@ Le code reste partagé entre les deux modes (règle du dépôt : toute évolutio
 
 ### 2.2 Boutons réordonnés, libellés allégés
 
-Ordre proposé dans la barre, de gauche à droite : l'action principale, puis les actions secondaires, puis « Recommencer », séparé des autres (marge à gauche sur PC, ligne à part sur téléphone).
+Ordre proposé dans la barre, de gauche à droite : l'action principale, puis les actions secondaires, puis « Recommencer », séparé des autres (poussé à droite sur PC, dernière case de la grille sur téléphone).
 
 | Bouton (id inchangé) | Version client aujourd'hui | Version client proposée | Style proposé |
 |----------------------|----------------------------|-------------------------|---------------|
@@ -76,7 +76,7 @@ Ordre proposé dans la barre, de gauche à droite : l'action principale, puis le
 ### 2.4 Mise en page sur téléphone (≤ 640 px)
 
 - Bandeau : marge intérieure réduite (`.75rem 1rem`), titre à `1.05rem`, sous-titre masqué une fois replié.
-- Barre de boutons en grille de deux colonnes ; « Recommencer » sur sa propre ligne, aligné à droite.
+- Barre de boutons en grille de deux colonnes ; « Recommencer » en dernière case, aligné à droite (sur sa propre ligne, il allongeait le bandeau d'une ligne).
 - `main` : marge haute `1rem` au lieu de `2rem` ; cartes à `1rem` de marge intérieure au lieu de `1.5rem`.
 - Contact : le sélecteur de type passe au-dessus du champ (colonne), le champ retrouve toute la largeur (110 px aujourd'hui à 360 px).
 - Carte d'astuce (dictée) : texte inchangé (décision du 2026-12-09), marge intérieure réduite.

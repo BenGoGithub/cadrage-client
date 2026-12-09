@@ -69,7 +69,7 @@ Sauvegarder le dossier final, l'export complet et la preuve de validation dans l
 
 **Avant l'envoi**
 
-- [ ] `main` contient GT3 et la version client affiche « 💾 Enregistrer mon dossier »
+- [ ] `main` contient GT3 et la version client affiche « 💾 Enregistrer » (avant l'allègement de l'en-tête : « 💾 Enregistrer mon dossier »)
 - [ ] Lien de la version client testé sur téléphone et ordinateur, en fenêtre privée
 - [ ] Espace privé CLI-01 créé sur le poste
 - [ ] Message d'envoi prêt : lien, consignes, canal de retour, délai, durée de conservation

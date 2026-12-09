@@ -1,6 +1,6 @@
 # Format du dossier de cadrage — version 1
 
-Fichier produit par « Sauvegarder le dossier » (outil interne) ou « Enregistrer mon dossier » (version client), relu par « Ouvrir un dossier » dans les deux modes. C'est aussi le contrat du futur envoi `POST /cadrage/submit` (décision D4 du plan global).
+Fichier produit par « Sauvegarder le dossier » (outil interne) ou « Enregistrer » (version client), relu par « Ouvrir un dossier » (version client : « Reprendre un dossier ») dans les deux modes. C'est aussi le contrat du futur envoi `POST /cadrage/submit` (décision D4 du plan global).
 
 Un dossier rempli contient des données client : il ne se commite jamais. Il est conservé en local, 3 ans après le dernier contact (décision D6).
 

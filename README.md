@@ -21,8 +21,9 @@ HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN · Tes
 - **Jalons** : table préremplie avec les 5 étapes standard, éditables
 - **Notes de décision** : date, décision, raison, source, à revoir si
 - **Autosave** : sauvegarde silencieuse dans `localStorage` (debounce 300 ms, écriture forcée à la fermeture de l'onglet), heure de dernière sauvegarde affichée ; les saisies faites avant la version 2 sont reprises
-- **Dossier JSON** : « Sauvegarder le dossier » enregistre tout le cadrage dans un fichier versionné ; « Ouvrir un dossier » le recharge, dans les deux modes (format : `docs/schema-cadrage-v1.md`). Le client envoie son dossier, l'outil interne l'ouvre sans ressaisie
-- **Moyen de contact** : un seul, au choix du client, avec la mention de durée de conservation
+- **Dossier JSON** : « Sauvegarder le dossier » (client : « Enregistrer ») enregistre tout le cadrage dans un fichier versionné ; « Ouvrir un dossier » (client : « Reprendre un dossier ») le recharge, dans les deux modes (format : `docs/schema-cadrage-v1.md`). Le client envoie son dossier, l'outil interne l'ouvre sans ressaisie
+- **Moyen de contact** : un seul, au choix du client, avec la mention de durée de conservation ; un type sans valeur (ou l'inverse) est signalé sous le champ, sans bloquer l'enregistrement
+- **En-tête repliable** : déplié au chargement, il se réduit à une ligne (titre, dernière sauvegarde) pour laisser la place au formulaire sur téléphone
 - **Export client** : Markdown des sections 1–9 et de la liste des inconnues
 - **Export complet** : export client + notes de décision internes
 - **Version client** : formulaire allégé à envoyer au client, avec conseil de dictée vocale
