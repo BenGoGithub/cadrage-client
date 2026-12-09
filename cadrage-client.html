@@ -43,7 +43,7 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,.15);
 }
 .app-header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
-.app-header p  { font-size: .8rem; opacity: .75; margin-top: .15rem; }
+.app-header p  { font-size: .8rem; margin-top: .15rem; }
 .header-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .header-panel { margin-top: .5rem; }
 .header-panel[hidden] { display: none; }
@@ -239,13 +239,13 @@ select[data-priority="Won't"]  { border-left: 3px solid var(--c-wont);   color: 
 /* ── Buttons ── */
 button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit; font-weight: 500; transition: background .15s, box-shadow .15s; }
 
-.btn-secondary { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3); padding: .55rem 1.1rem; font-size: .85rem; }
-.btn-secondary:hover { background: rgba(255,255,255,.25); }
+.btn-secondary { background: var(--accent-dark); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: .55rem 1.1rem; font-size: .85rem; }
+.btn-secondary:hover { background: #1e40af; }
 
 .btn-header-primary { background: #fff; color: var(--accent-dark); padding: .55rem 1.1rem; font-size: .85rem; }
 .btn-header-primary:hover { background: var(--accent-light); }
-.btn-reset { background: none; color: #fff; text-decoration: underline; padding: .55rem .5rem; font-size: .8rem; opacity: .85; }
-.btn-reset:hover { opacity: 1; }
+.btn-reset { background: none; color: #fff; text-decoration: underline; padding: .55rem .5rem; font-size: .8rem; }
+.btn-reset:hover { text-decoration-thickness: 2px; }
 
 .btn-add {
   display: block;
@@ -293,7 +293,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 .subheading { font-size: .85rem; font-weight: 700; margin: 1.25rem 0 .5rem; }
 .field-help { font-size: .78rem; color: var(--muted); font-style: italic; }
 .moscow-counter { font-size: .8rem; color: var(--muted); margin-top: .5rem; }
-.last-saved { font-size: .75rem; opacity: .8; margin-top: .15rem; }
+.last-saved { font-size: .75rem; margin-top: .15rem; }
 .empty-row td { color: var(--muted); font-style: italic; }
 
 /* ── Footer ── */
