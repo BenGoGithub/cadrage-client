@@ -9,7 +9,7 @@ Zéro dépendance — chaque page est un fichier HTML autonome à ouvrir ou héb
 
 ## Stack
 
-HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN
+HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN · Tests : Node.js (`node:test`) + Playwright, en dépendance de développement seulement
 
 ## Fonctionnalités
 
@@ -56,6 +56,22 @@ flowchart TD
 Ouvrir `index.html` et choisir l'outil interne ou la version client (`cadrage-client.html?mode=client`, à envoyer au client).
 Les données sont persistées localement entre les sessions.
 
+### Tests
+
+Tests de bout en bout de la page dans Chromium sans interface : aller-retour du dossier JSON (interne et client), fichiers refusés, export Markdown, nom de fichier, reprise des anciennes sauvegardes. Données fictives uniquement. Prérequis : Node.js 20 ou plus.
+
+```bash
+npm install
+```
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm test
+```
+
 ### Hébergement
 
 La branche `main` sera déployée sur `cadrage.<domaine>.fr` (hébergement mutualisé, cPanel, Git Version Control) : `index.html` est servi à la racine.
@@ -71,6 +87,8 @@ Aucune configuration serveur requise : les pages sont statiques.
 | `client.html` | Redirection vers `cadrage-client.html?mode=client`, pour les liens déjà envoyés |
 | `cadrage-projet-client.md` | Canevas source — spec des 9 sections (version 2) |
 | `docs/schema-cadrage-v1.md` | Format du dossier JSON (version 1) |
+| `tests/` | Tests de bout en bout (`npm test`) |
+| `package.json` | Script de test et dépendance de développement (Playwright) ; rien n'est chargé par la page |
 | `docs/plans/` | Plans d'évolution de l'outil |
 | `docs/decisions/` | Décisions propres à l'outil |
 
