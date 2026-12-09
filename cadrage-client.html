@@ -1575,6 +1575,8 @@ function buildMarkdown(includeInternalNotes) {
 
   const push  = (...r) => r.forEach(x => lines.push(x));
   const rule  = () => push('', '---', '');
+  /** List item "- **label :** text"; following lines are indented to stay in the item. */
+  const item  = (label, text) => push(`- **${label} :** ${text.replace(/\r?\n/g, '\n  ')}`);
   const table = (head, body) => {
     push(`| ${head.join(' | ')} |`, `|${head.map(h => '-'.repeat(h.length + 2)).join('|')}|`);
     if (body.length === 0) push(`| ${head.map(() => '—').join(' | ')} |`);
@@ -1591,9 +1593,9 @@ function buildMarkdown(includeInternalNotes) {
       case 'rule':       rule(); break;
       case 'gap':        push(''); break;
       case 'h2':         push('', `## ${label}`, ''); break;
-      case 'kv':         push(`- **${label} :** ${answer(id)}`); break;
-      case 'date':       push(`- **${label} :** ${fmtDate(val(id))}`); break;
-      case 'contact':    push(`- **${label} :** ${answer('contact_value', contactText())}`); break;
+      case 'kv':         item(label, answer(id)); break;
+      case 'date':       item(label, fmtDate(val(id))); break;
+      case 'contact':    item(label, answer('contact_value', contactText())); break;
       case 'block':      push(`**${label}**`, answer(id), ''); break;
       case 'moscow':     pushMoscow(); break;
       case 'budget':     pushBudget(label); break;
