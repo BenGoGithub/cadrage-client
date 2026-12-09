@@ -1575,6 +1575,8 @@ function buildMarkdown(includeInternalNotes) {
 
   const push  = (...r) => r.forEach(x => lines.push(x));
   const rule  = () => push('', '---', '');
+  /** List item "- **label :** text"; following lines are indented to stay in the item. */
+  const item  = (label, text) => push(`- **${label} :** ${text.replace(/\r?\n/g, '\n  ')}`);
   const table = (head, body) => {
     push(`| ${head.join(' | ')} |`, `|${head.map(h => '-'.repeat(h.length + 2)).join('|')}|`);
     if (body.length === 0) push(`| ${head.map(() => '—').join(' | ')} |`);
@@ -1591,9 +1593,9 @@ function buildMarkdown(includeInternalNotes) {
       case 'rule':       rule(); break;
       case 'gap':        push(''); break;
       case 'h2':         push('', `## ${label}`, ''); break;
-      case 'kv':         push(`- **${label} :** ${answer(id)}`); break;
-      case 'date':       push(`- **${label} :** ${fmtDate(val(id))}`); break;
-      case 'contact':    push(`- **${label} :** ${answer('contact_value', contactText())}`); break;
+      case 'kv':         item(label, answer(id)); break;
+      case 'date':       item(label, fmtDate(val(id))); break;
+      case 'contact':    item(label, answer('contact_value', contactText())); break;
       case 'block':      push(`**${label}**`, answer(id), ''); break;
       case 'moscow':     pushMoscow(); break;
       case 'budget':     pushBudget(label); break;
@@ -1723,14 +1725,13 @@ const FILE_ERRORS = {
 
 /** Replaces the form with a case file, after checks and confirmation. */
 async function openCaseFile(file) {
+  flushSave();
   let parsed;
   try { parsed = JSON.parse(await file.text()); } catch { parsed = null; }
   const error = caseFileError(parsed);
   if (error) { alert(FILE_ERRORS[error]); return; }
   if (localStorage.getItem(M.storageKey) && !confirm(M.openConfirm)) return;
 
-  clearTimeout(_saveTimer);
-  _saveTimer = null;
   try {
     clearForm();
     applyData(parsed.data);
@@ -1746,11 +1747,42 @@ async function openCaseFile(file) {
 
 /** Key of FILE_ERRORS when the parsed file cannot be opened, otherwise null. */
 function caseFileError(file) {
-  const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
   if (!isObject(file) || file.format !== FILE_FORMAT || !isObject(file.data)) return 'unreadable';
   if (!Number.isInteger(file.schemaVersion) || file.schemaVersion < 1)       return 'unreadable';
   if (file.schemaVersion > FILE_VERSION)                                      return 'tooRecent';
+  if (!isValidData(file.data) || !selectValuesValid(file.data))              return 'unreadable';
   return null;
+}
+
+// Value checks of the `data` object (docs/schema-cadrage-v1.md). A key may be
+// missing; a present key must have the documented type. Unknown keys are allowed.
+const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isString = v => typeof v === 'string';
+const isBool   = v => typeof v === 'boolean';
+const oneOf    = values => v => values.includes(v);
+const listOf   = check => v => Array.isArray(v) && v.every(check);
+const mapOf    = check => v => isObject(v) && Object.values(v).every(check);
+const shape    = spec => v => isObject(v) && Object.entries(spec).every(([key, check]) => v[key] === undefined || check(v[key]));
+const allKeys  = (keys, check) => Object.fromEntries(keys.map(key => [key, check]));
+
+const isValidData = shape({
+  ...allKeys([...SIMPLE_FIELDS, ...DATE_FIELDS], isString),
+  ...allKeys(CHECKBOX_FIELDS, isBool),
+  states:    mapOf(shape({ unknown: isBool, note: isString })),
+  moscow:    listOf(shape({
+    ...allKeys(['feature', 'why', 'detail'], isString),
+    type: oneOf(MOSCOW_TYPES), priority: oneOf(MOSCOW_OPTIONS), source: oneOf(MOSCOW_SOURCES),
+  })),
+  after:     mapOf(shape(allKeys(AFTER_PARTIES, isBool))),
+  jalons:    listOf(shape({ ...allKeys(['name', 'content', 'deadline'], isString), validated: isBool })),
+  decisions: listOf(shape(allKeys(DECISION_COLUMNS.map(c => c.key), isString))),
+  unknowns:  mapOf(shape(allKeys(['who', 'when'], isString))),
+});
+
+/** True when each value saved for a drop-down list of the page is one of its options. */
+function selectValuesValid(data) {
+  return Array.from(document.querySelectorAll('select[id]')).every(sel =>
+    data[sel.id] === undefined || Array.from(sel.options).some(o => o.value === data[sel.id]));
 }
 
 /** Downloads `content` as cadrage-<client>-<date>.<ext>. */
@@ -1759,13 +1791,14 @@ function downloadFile(content, ext, mime) {
                      .toLowerCase()
                      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
                      .replace(/[^a-z0-9]+/g, '-')
-                     .replace(/^-|-$/g, '');
+                     .replace(/^-|-$/g, '') || 'client';
   const dateStr  = new Date().toISOString().slice(0, 10);
   const blob = new Blob([content], { type: `${mime};charset=utf-8` });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
   a.href = url; a.download = `cadrage-${slug}-${dateStr}.${ext}`; a.click();
-  URL.revokeObjectURL(url);
+  // Revoked later: some mobile browsers start the download after the click returns.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────

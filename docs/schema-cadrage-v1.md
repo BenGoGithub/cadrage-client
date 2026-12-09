@@ -45,7 +45,8 @@ Même objet que la sauvegarde automatique du navigateur. Les identifiants sont c
 - Le fichier remplace la saisie en cours, après confirmation si une saisie existe.
 - Un fichier client ouvert dans l'outil interne garde les jalons par défaut ; les clés internes d'un fichier interne sont ignorées par la version client.
 - Les anciennes sauvegardes (avant le canevas version 2) sont converties comme au chargement de la page.
-- Un fichier illisible ou mal formé est refusé sans toucher à la saisie en cours.
+- Un fichier illisible ou mal formé est refusé sans toucher à la saisie en cours : clé présente avec un autre type que celui du tableau, ou valeur hors de sa liste (`contact_type`, `type`, `priority`, `source` du MoSCoW, listes du budget). Une clé absente prend sa valeur vide ; une clé inconnue est ignorée.
+- La saisie faite juste avant l'ouverture est sauvegardée d'abord : un refus ne la perd pas.
 
 ## Évolution
 
