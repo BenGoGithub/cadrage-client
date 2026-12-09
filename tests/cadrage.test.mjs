@@ -178,3 +178,144 @@ test('a save from before template version 2 is migrated', async () => {
   assert.equal(await page.inputValue('#after_other'), 'Mises à jour');
   assert.equal(await page.inputValue('#decisions_tbody input[data-key="decision"]'), 'Note');
 });
+
+// ── Header (client version feedback of 2026-12-09) ─────────────────────────
+
+const PHONE = { width: 360, height: 780 };
+
+/** Opens the page with a given viewport (fresh context, empty localStorage). */
+async function openSized(mode, viewport) {
+  const context = await browser.newContext({ acceptDownloads: true, viewport });
+  const page    = await context.newPage();
+  page.on('dialog', dialog => dialog.accept());
+  await page.goto(mode === 'client' ? `${PAGE_URL}?mode=client` : PAGE_URL);
+  return page;
+}
+
+const headerHeight = page => page.$eval('.app-header', el => el.getBoundingClientRect().height);
+
+test('header starts expanded, then folds and unfolds', async () => {
+  const page   = await openSized('client', PHONE);
+  const toggle = page.locator('#btn_toggle_header');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await toggle.getAttribute('aria-controls'), 'header_panel');
+  assert.ok(await page.isVisible('#btn_save_file'));
+
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.isVisible('#btn_save_file'), false);
+  assert.ok(await page.isVisible('#last_saved'));
+  assert.ok(await headerHeight(page) < 80, `folded header: ${await headerHeight(page)} px`);
+
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.ok(await page.isVisible('#btn_save_file'));
+});
+
+test('header starts expanded again after a reload', async () => {
+  const page = await openSized('client', PHONE);
+  await page.click('#btn_toggle_header');
+  await page.reload();
+  assert.equal(await page.getAttribute('#btn_toggle_header', 'aria-expanded'), 'true');
+});
+
+const toolbarLabels = page => page.$$eval('.toolbar button', buttons => buttons.map(b => b.textContent.trim()));
+
+test('client toolbar: short labels, main action first, reset last', async () => {
+  const page = await openSized('client', PHONE);
+  assert.deepEqual(await toolbarLabels(page),
+    ['💾 Enregistrer', '📂 Reprendre un dossier', '📄 Version lisible', '↺ Recommencer']);
+  assert.ok(await page.isVisible('.toolbar-help'));
+  assert.equal(await page.textContent('label[for="contact_value"]'), 'Comment préférez-vous être contacté(e) ?');
+});
+
+test('internal toolbar keeps its labels, in the same order of actions', async () => {
+  const page = await openSized('internal', PHONE);
+  assert.deepEqual(await toolbarLabels(page),
+    ['💾 Sauvegarder le dossier', '📂 Ouvrir un dossier', '⬇ Export client', '⬇ Export complet', '↺ Réinitialiser']);
+  assert.equal(await page.locator('.toolbar-help').count(), 0);
+});
+
+test('no header button blends into the blue header', async () => {
+  for (const mode of ['client', 'internal']) {
+    const page   = await openSized(mode, PHONE);
+    const header = await page.$eval('.app-header', el => getComputedStyle(el).backgroundColor);
+    const blends = await page.$$eval('.toolbar button', (buttons, bg) => buttons
+      .filter(b => getComputedStyle(b).backgroundColor === bg && getComputedStyle(b).borderStyle === 'none')
+      .map(b => b.textContent.trim()), header);
+    assert.deepEqual(blends, [], `${mode}: ${blends}`);
+  }
+});
+
+const contactWarning = page => page.textContent('#contact_warning');
+
+test('an incomplete contact is flagged without blocking the save', async () => {
+  const page = await openPage('client');
+  await page.selectOption('#contact_type', 'E-mail');
+  await page.focus('#contact_value');
+  await page.focus('#client_name');
+  assert.equal(await contactWarning(page), 'Indiquez votre adresse e-mail.');
+  assert.equal(await page.getAttribute('#contact_value', 'aria-describedby'), 'contact_warning');
+
+  await page.fill('#contact_value', 'contact@exemple.test');
+  assert.equal(await contactWarning(page), '');
+
+  await page.fill('#contact_value', '');
+  await page.selectOption('#contact_type', '');
+  await page.fill('#contact_value', '06 00 00 00 00');
+  await page.focus('#client_name');
+  assert.equal(await contactWarning(page), "Précisez s'il s'agit d'un e-mail, d'un téléphone ou d'autre chose.");
+
+  await page.fill('#contact_value', '');
+  await page.selectOption('#contact_type', 'Téléphone');
+  const file = await download(page, 'btn_save_file');
+  assert.equal(JSON.parse(file.text).data.contact_type, 'Téléphone');
+  assert.equal(await contactWarning(page), 'Indiquez votre numéro de téléphone.');
+  assert.deepEqual(page.dialogs, []);
+});
+
+test('opening a case file shows whether its contact is incomplete', async () => {
+  const page = await openPage('client');
+  await openCaseFile(page, envelope({ contact_type: 'Autre', contact_value: '' }));
+  assert.equal(await contactWarning(page), 'Indiquez comment vous joindre.');
+  await openCaseFile(page, envelope({ contact_type: 'Autre', contact_value: 'Par courrier' }));
+  assert.equal(await contactWarning(page), '');
+});
+
+test('phone layout: no horizontal scroll, full-width contact field', async () => {
+  for (const mode of ['client', 'internal']) {
+    const page = await openSized(mode, PHONE);
+    const { scrollWidth, contactWidth } = await page.evaluate(() => ({
+      scrollWidth:  document.documentElement.scrollWidth,
+      contactWidth: document.getElementById('contact_value').getBoundingClientRect().width,
+    }));
+    assert.ok(scrollWidth <= PHONE.width, `${mode}: page is ${scrollWidth} px wide`);
+    assert.ok(contactWidth >= 250, `${mode}: contact field is ${contactWidth} px wide`);
+  }
+});
+
+test('header texts and buttons reach a 4.5:1 contrast', async () => {
+  const page = await openSized('client', PHONE);
+  const low  = await page.evaluate(() => {
+    const rgb = c => c.match(/[\d.]+/g).map(Number);
+    const lum = ([r, g, b]) => [r, g, b]
+      .map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    // Blends a colour with alpha (and element opacity) over the solid header blue.
+    const over = (fg, alpha, bg) => fg.map((v, i) => v * alpha + bg[i] * (1 - alpha));
+    const header = rgb(getComputedStyle(document.querySelector('.app-header')).backgroundColor);
+    return [...document.querySelectorAll('.app-header p, .app-header button')]
+      .filter(el => el.textContent.trim())
+      .map(el => {
+        const s  = getComputedStyle(el);
+        const bgParts = rgb(s.backgroundColor);
+        const bg = over(bgParts.slice(0, 3), bgParts[3] ?? 1, header);
+        const fg = over(rgb(s.color).slice(0, 3), Number(s.opacity), bg);
+        const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+        return { text: el.textContent.trim(), ratio: (hi + 0.05) / (lo + 0.05) };
+      })
+      .filter(({ ratio }) => ratio < 4.5)
+      .map(({ text, ratio }) => `${text} (${ratio.toFixed(2)})`);
+  });
+  assert.deepEqual(low, []);
+});

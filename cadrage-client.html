@@ -36,22 +36,27 @@ body {
 .app-header {
   background: var(--accent);
   color: #fff;
-  padding: 1.25rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
+  padding: 1rem 2rem;
   position: sticky;
   top: 0;
   z-index: 100;
   box-shadow: 0 2px 8px rgba(0,0,0,.15);
 }
 .app-header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
-.app-header p  { font-size: .8rem; opacity: .75; margin-top: .15rem; }
+.app-header p  { font-size: .8rem; margin-top: .15rem; }
+.header-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.header-panel { margin-top: .5rem; }
+.header-panel[hidden] { display: none; }
+.btn-toggle {
+  background: none; color: #fff; border: 1px solid rgba(255,255,255,.4);
+  padding: .3rem .75rem; font-size: .8rem; flex: none;
+}
+.btn-toggle:hover { background: rgba(255,255,255,.15); }
 
 /* ── Toolbar ── */
-.toolbar { display: flex; gap: .5rem; flex-wrap: wrap; }
+.toolbar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
+.toolbar .btn-reset { margin-left: auto; }
+.toolbar-help { margin-top: .5rem; }
 
 /* ── Main ── */
 main {
@@ -123,6 +128,7 @@ main {
 .contact-row { display: flex; gap: .5rem; }
 .contact-row select { width: 10rem; flex: none; }
 .field-help { font-size: .78rem; color: var(--muted); }
+.field-warning { font-size: .8rem; font-weight: 600; color: #b45309; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .grid-1 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 
@@ -233,14 +239,13 @@ select[data-priority="Won't"]  { border-left: 3px solid var(--c-wont);   color: 
 /* ── Buttons ── */
 button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit; font-weight: 500; transition: background .15s, box-shadow .15s; }
 
-.btn-primary   { background: var(--accent); color: #fff; padding: .55rem 1.1rem; font-size: .85rem; }
-.btn-primary:hover { background: var(--accent-dark); }
+.btn-secondary { background: var(--accent-dark); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: .55rem 1.1rem; font-size: .85rem; }
+.btn-secondary:hover { background: #1e40af; }
 
-.btn-secondary { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3); padding: .55rem 1.1rem; font-size: .85rem; }
-.btn-secondary:hover { background: rgba(255,255,255,.25); }
-
-.btn-danger    { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: .55rem 1.1rem; font-size: .85rem; }
-.btn-danger:hover { background: #fee2e2; }
+.btn-header-primary { background: #fff; color: var(--accent-dark); padding: .55rem 1.1rem; font-size: .85rem; }
+.btn-header-primary:hover { background: var(--accent-light); }
+.btn-reset { background: none; color: #fff; text-decoration: underline; padding: .55rem .5rem; font-size: .8rem; }
+.btn-reset:hover { text-decoration-thickness: 2px; }
 
 .btn-add {
   display: block;
@@ -288,7 +293,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 .subheading { font-size: .85rem; font-weight: 700; margin: 1.25rem 0 .5rem; }
 .field-help { font-size: .78rem; color: var(--muted); font-style: italic; }
 .moscow-counter { font-size: .8rem; color: var(--muted); margin-top: .5rem; }
-.last-saved { font-size: .75rem; opacity: .8; margin-top: .15rem; }
+.last-saved { font-size: .75rem; margin-top: .15rem; }
 .empty-row td { color: var(--muted); font-style: italic; }
 
 /* ── Submission (client version) ── */
@@ -317,6 +322,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 /* ── Print ── */
 @media print {
   .app-header .toolbar,
+  .btn-toggle,
+  .toolbar-help,
   .tip-card,
   .btn-add,
   .btn-del,
@@ -325,6 +332,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   .submit-status,
   .app-footer { display: none !important; }
 
+  .header-panel[hidden] { display: block !important; }
   .app-header { position: static; background: #fff; color: #000; box-shadow: none; border-bottom: 2px solid #000; padding: .75rem 1rem; }
   .app-header h1 { font-size: 1.1rem; color: #000; }
   .app-header p  { color: #555; }
@@ -357,8 +365,16 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
 @media (max-width: 640px) {
   .grid-2 { grid-template-columns: 1fr; }
-  .app-header { padding: 1rem; flex-direction: column; align-items: flex-start; }
-  main { padding: 0 1rem; }
+  .app-header { padding: .75rem 1rem; }
+  .app-header h1 { font-size: 1.05rem; }
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+  .toolbar button { padding: .5rem .4rem; font-size: .8rem; white-space: nowrap; }
+  .toolbar .btn-reset { justify-self: end; }
+  main { padding: 0 1rem; margin-top: 1rem; margin-bottom: 2rem; }
+  .card { padding: 1rem; }
+  .tip-card { padding: .75rem 1rem; }
+  .contact-row { flex-direction: column; }
+  .contact-row select { width: 100%; }
 }
 </style>
 </head>
@@ -369,21 +385,26 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 <!-- data-q="id": one question of the template; the script adds its example and "unknown" controls. -->
 
 <header class="app-header">
-  <div>
+  <div class="header-bar">
     <h1 data-text="title"></h1>
+    <button id="btn_toggle_header" class="btn-toggle" type="button" aria-expanded="true" aria-controls="header_panel"></button>
+  </div>
+  <div class="header-panel" id="header_panel">
     <p data-text="subtitle"></p>
-    <p class="last-saved" id="last_saved"></p>
+    <!-- Main action first, then secondary actions, then reset, set apart. -->
+    <div class="toolbar">
+      <button id="btn_save_file"     class="btn-header-primary" data-text="saveFile"></button>
+      <button id="btn_submit" class="btn-header-primary" data-only="client" data-text="submit" hidden></button>
+      <button id="btn_open_file"     class="btn-secondary"      data-text="openFile"></button>
+      <input  id="open_file_input"   type="file" accept=".json,application/json" hidden>
+      <button id="btn_export_client" class="btn-secondary"      data-only="internal">⬇ Export client</button>
+      <button id="btn_export_full"   class="btn-secondary"      data-only="internal">⬇ Export complet</button>
+      <button id="btn_export"        class="btn-secondary"      data-only="client">📄 Version lisible</button>
+      <button id="btn_reset"         class="btn-reset"          data-text="reset"></button>
+    </div>
+    <p class="toolbar-help" data-only="client">Enregistrez votre dossier pour nous l'envoyer, ou pour le reprendre plus tard sur cet appareil ou un autre.</p>
   </div>
-  <div class="toolbar">
-    <button id="btn_export_client" class="btn-secondary" data-only="internal">⬇ Export client</button>
-    <button id="btn_export_full"   class="btn-primary"   data-only="internal">⬇ Export complet</button>
-    <button id="btn_export"        class="btn-primary"   data-only="client">⬇ Télécharger mes réponses</button>
-    <button id="btn_save_file"     class="btn-secondary" data-text="saveFile"></button>
-    <button id="btn_submit"        class="btn-primary"   data-only="client" data-text="submit" hidden></button>
-    <button id="btn_open_file"     class="btn-secondary" data-text="openFile"></button>
-    <input  id="open_file_input"   type="file" accept=".json,application/json" hidden>
-    <button id="btn_reset"         class="btn-danger"    data-text="reset"></button>
-  </div>
+  <p class="last-saved" id="last_saved"></p>
 </header>
 
 <main>
@@ -429,11 +450,12 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       <div class="field" data-q="contact_value">
         <label for="contact_value"></label>
         <div class="contact-row">
-          <select id="contact_type" aria-label="Type de contact">
+          <select id="contact_type" aria-label="Type de contact" aria-describedby="contact_warning">
             <option value="">Type ?</option><option>E-mail</option><option>Téléphone</option><option>Autre</option>
           </select>
-          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen">
+          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen" aria-describedby="contact_warning">
         </div>
+        <p class="field-warning" id="contact_warning" role="status"></p>
         <p class="field-help">Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés 3 ans après notre dernier échange, puis supprimés.</p>
       </div>
     </div>
@@ -742,6 +764,12 @@ const MODES = {
     storageKey: 'cadrage_client_v1',
     resetConfirm: 'Réinitialiser le formulaire ? Toutes les données saisies seront perdues.',
     openConfirm:  'Ouvrir ce dossier ? La saisie en cours sera remplacée.',
+    contactWarnings: {
+      'E-mail':    'Adresse e-mail manquante.',
+      'Téléphone': 'Numéro de téléphone manquant.',
+      'Autre':     'Moyen de contact manquant.',
+      noType:      'Type de contact manquant.',
+    },
     unknownLabel: 'À confirmer',
     notePlaceholder: 'Précision (ex : à vérifier auprès du comptable)',
     featurePlaceholder: 'Ex : Formulaire de demande',
@@ -868,8 +896,14 @@ const MODES = {
 
   client: {
     storageKey: 'cadrage_client_autonome_v1',
-    resetConfirm: 'Recommencer à zéro ? Toutes vos réponses seront effacées.',
+    resetConfirm: 'Recommencer à zéro ? Vos réponses seront effacées de cet appareil. Pensez à enregistrer votre dossier avant.',
     openConfirm:  'Ouvrir ce dossier ? Vos réponses actuelles seront remplacées.',
+    contactWarnings: {
+      'E-mail':    'Indiquez votre adresse e-mail.',
+      'Téléphone': 'Indiquez votre numéro de téléphone.',
+      'Autre':     'Indiquez comment vous joindre.',
+      noType:      "Précisez s'il s'agit d'un e-mail, d'un téléphone ou d'autre chose.",
+    },
     unknownLabel: 'Je ne sais pas encore',
     notePlaceholder: 'Une précision ? (ex : à vérifier auprès du comptable)',
     featurePlaceholder: 'Ex : Pouvoir faire une demande en ligne',
@@ -910,7 +944,7 @@ const MODES = {
     labels: {
       client_name:         'Votre nom ou celui de votre structure',
       contact_name:        'Qui sera notre interlocuteur principal ?',
-      contact_value:       'Comment préférez-vous être recontacté(e) ?',
+      contact_value:       'Comment préférez-vous être contacté(e) ?',
       activity_sector:     'Votre activité / secteur',
       current_management:  "Comment gérez-vous ça aujourd'hui ?",
       existing_tools:      'Utilisez-vous déjà des outils ?',
@@ -1392,6 +1426,22 @@ function clearForm() {
   writeAfter({});
   ['moscow_tbody', 'jalons_tbody', 'decisions_tbody'].forEach(id => { if (field(id)) field(id).innerHTML = ''; });
   unknownMeta = {};
+  checkContact();
+}
+
+// ── Contact check ──────────────────────────────────────────────────────────
+// A contact type without value (or the reverse) is flagged under the field.
+// It never blocks a save: losing the case file costs more than a missing contact.
+
+/** Shows the warning of an incomplete contact; returns it ('' when complete or empty). */
+function checkContact() {
+  const type  = val('contact_type');
+  const value = val('contact_value');
+  const warning = type && !value ? M.contactWarnings[type]
+                : !type && value ? M.contactWarnings.noType
+                : '';
+  field('contact_warning').textContent = warning;
+  return warning;
 }
 
 function initDefaults() {
@@ -1782,6 +1832,7 @@ async function openCaseFile(file) {
   try {
     clearForm();
     applyData(parsed.data);
+    checkContact();
   } catch (err) {
     console.warn('Case file rejected:', err);
     clearForm();
@@ -2147,10 +2198,31 @@ function makeDeleteBtn(onClick) {
   return btn;
 }
 
+// ── Header ─────────────────────────────────────────────────────────────────
+// Folding hides the subtitle and toolbar; the header always starts expanded.
+
+const HEADER_TOGGLE = { expanded: '▴ Réduire', folded: '▾ Menu' };
+
+function setHeaderExpanded(expanded) {
+  const toggle = field('btn_toggle_header');
+  toggle.setAttribute('aria-expanded', String(expanded));
+  toggle.textContent = expanded ? HEADER_TOGGLE.expanded : HEADER_TOGGLE.folded;
+  field('header_panel').hidden = !expanded;
+}
+
 // ── Init ───────────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
   applyMode();
+  setHeaderExpanded(true);
+  field('contact_type').addEventListener('change', checkContact);
+  field('contact_value').addEventListener('blur', checkContact);
+  field('contact_value').addEventListener('input', () => {
+    if (field('contact_warning').textContent) checkContact();
+  });
+  field('btn_toggle_header').addEventListener('click', e => {
+    setHeaderExpanded(e.currentTarget.getAttribute('aria-expanded') !== 'true');
+  });
 
   // Attach change listeners to fields
   simpleFields.forEach(id   => { field(id).addEventListener('input',  scheduleSave); });
