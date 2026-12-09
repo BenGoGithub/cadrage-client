@@ -1,6 +1,6 @@
 # Plan global — cadrage-client
 
-Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-08
+Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09
 
 ## TL;DR
 
@@ -68,6 +68,8 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 - Fait avant GT3 : le schéma JSON naîtra avec les états de réponse et les champs du canevas version 2. Reste le champ « moyen de contact » : D6 étant fixée (2026-12-08), il s'affiche avec sa mention dans GT3.
 
 ### GT5 — Valider sur le terrain (CLI-01) · priorité Moyenne
+
+Déroulé et liste de contrôle : `docs/plans/gt5-deroule-terrain.md`.
 
 - Tester la dictée vocale sur la version client (en cours, tâche Nextcloud créée).
 - Mener le cadrage CLI-01 avec l'outil, dans un espace privé (rien dans le dépôt).
