@@ -291,6 +291,21 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 .last-saved { font-size: .75rem; opacity: .8; margin-top: .15rem; }
 .empty-row td { color: var(--muted); font-style: italic; }
 
+/* ── Submission (client version) ── */
+.submit-status {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  font-size: .9rem;
+}
+.submit-status.is-ok { border-color: #bbf7d0; background: #f0fdf4; }
+.submit-status .submit-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.submit-status .submit-actions:empty { display: none; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+/* Honeypot: off-screen for people, still filled by naive bots. */
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
 /* ── Footer ── */
 .app-footer {
   text-align: center;
@@ -307,6 +322,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   .btn-del,
   .btn-example,
   .part-divider,
+  .submit-status,
   .app-footer { display: none !important; }
 
   .app-header { position: static; background: #fff; color: #000; box-shadow: none; border-bottom: 2px solid #000; padding: .75rem 1rem; }
@@ -363,6 +379,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
     <button id="btn_export_full"   class="btn-primary"   data-only="internal">⬇ Export complet</button>
     <button id="btn_export"        class="btn-primary"   data-only="client">⬇ Télécharger mes réponses</button>
     <button id="btn_save_file"     class="btn-secondary" data-text="saveFile"></button>
+    <button id="btn_submit"        class="btn-primary"   data-only="client" data-text="submit" hidden></button>
     <button id="btn_open_file"     class="btn-secondary" data-text="openFile"></button>
     <input  id="open_file_input"   type="file" accept=".json,application/json" hidden>
     <button id="btn_reset"         class="btn-danger"    data-text="reset"></button>
@@ -370,6 +387,12 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 </header>
 
 <main>
+
+  <div id="submit_status" class="submit-status" role="status" aria-live="polite" data-only="client" hidden></div>
+  <div class="hp-field" data-only="client" aria-hidden="true">
+    <label for="email_confirm">Ne pas remplir ce champ</label>
+    <input type="text" id="email_confirm" name="email_confirm" tabindex="-1" autocomplete="off">
+  </div>
 
   <div class="tip-card" data-only="client">
     <span class="tip-icon">🎤</span>
@@ -865,6 +888,7 @@ const MODES = {
       subtitle: 'Quelques minutes pour nous aider à bien comprendre votre besoin avant notre rendez-vous',
       reset:    '↺ Recommencer',
       saveFile: '💾 Enregistrer mon dossier',
+      submit:   '📨 Envoyer mon dossier',
       openFile: '📂 Ouvrir un dossier',
       s1: '1. Vous',
       s2: "2. Comment ça se passe aujourd'hui ?",
@@ -958,6 +982,24 @@ const MODES = {
         ['rule'],
         ['unknowns', 'Ce qui reste à confirmer'],
       ],
+    },
+    submit: {
+      footer:  "Vos réponses restent sur votre appareil jusqu'à ce que vous choisissiez de les envoyer · L'envoi est chiffré : seul votre prestataire peut lire votre dossier",
+      sending: 'Envoi en cours…',
+      consent: "Envoyer votre dossier à votre prestataire ?\n\nVos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont chiffrés sur votre appareil avant l'envoi, conservés 3 ans après notre dernier échange, puis supprimés.",
+      again:   (ref, date) => `Vous avez déjà envoyé un dossier le ${date} (référence ${ref}).`,
+      reload:  '↻ Recharger la page',
+      messages: {
+        sent:        ref => `Dossier envoyé. Votre référence : ${ref}. Conservez-la : elle permet de retrouver votre envoi.`,
+        empty:       "Votre dossier est encore vide : répondez à quelques questions avant de l'envoyer.",
+        network:     "L'envoi n'a pas abouti. Vérifiez votre connexion puis réessayez, ou enregistrez votre dossier et envoyez-nous le fichier.",
+        outdated:    "Cette page n'est plus à jour. Rechargez-la puis réessayez (vos réponses sont conservées), ou enregistrez votre dossier et envoyez-nous le fichier.",
+        token:       'La session a expiré. Réessayez dans quelques secondes.',
+        tooLarge:    "Votre dossier est trop volumineux pour l'envoi direct : enregistrez-le et envoyez-nous le fichier.",
+        rateLimited: minutes => `Trop d'envois depuis votre connexion. Réessayez dans ${minutes} minute${minutes > 1 ? 's' : ''}, ou enregistrez votre dossier et envoyez-nous le fichier.`,
+        unavailable: "Le service d'envoi est indisponible pour le moment : enregistrez votre dossier et envoyez-nous le fichier.",
+        failed:      "L'envoi n'a pas pu être préparé sur cet appareil : enregistrez votre dossier et envoyez-nous le fichier.",
+      },
     },
   },
 };
@@ -1333,6 +1375,7 @@ function resetForm() {
   clearTimeout(_saveTimer);
   _saveTimer = null;
   localStorage.removeItem(M.storageKey);
+  localStorage.removeItem(LAST_SUBMIT_KEY);
   clearForm();
   initDefaults();
   refreshUnknowns();
@@ -1871,6 +1914,187 @@ async function sealCaseFile(caseFile, recipientJwk, keyId) {
   };
 }
 
+const LAST_SUBMIT_KEY   = 'cadrage_client_last_submit';
+const TOKEN_RENEW_MS    = 60000;  // a token is renewed this long before it expires
+const TOKEN_MIN_LEFT_MS = 5000;   // below this, a new token is requested before sending
+const DEFAULT_RETRY_S   = 60;
+const MAX_RETRY_S       = 3600;
+
+/** Server answer → key of M.submit.messages (contract, "Réponses" table). Anything else: unavailable. */
+const SUBMIT_STATUS_KEYS = { 400: 'outdated', 409: 'outdated', 422: 'outdated', 403: 'token', 413: 'tooLarge', 415: 'failed', 429: 'rateLimited' };
+
+/** Messages that offer to save the file instead (option B of the plan). */
+const SUBMIT_FALLBACK = ['network', 'outdated', 'tooLarge', 'rateLimited', 'unavailable', 'failed'];
+
+/** Anti-bot token `{ token, expiresAt }`, kept in memory only. */
+let submitToken = null;
+let submitBusy = false, submitBlocked = false;
+let _tokenTimer = null;
+
+/** True when sending is configured, possible in this browser, and the key matches its id. */
+async function submitReady() {
+  if (MODE !== 'client' || !SUBMIT.endpoint || !SUBMIT.publicKey || !globalThis.crypto?.subtle) return false;
+  const matches = await jwkThumbprint(SUBMIT.publicKey).then(id => id === SUBMIT.keyId, () => false);
+  if (!matches) console.warn('Submission disabled: keyId does not match publicKey.');
+  return matches;
+}
+
+/** Shows the send button when sending is available; otherwise the page stays as it is. */
+async function initSubmit() {
+  if (!(await submitReady())) return;
+  const btn = field('btn_submit');
+  btn.hidden = false;
+  btn.addEventListener('click', submitCaseFile);
+  document.querySelector('.app-footer').textContent = M.submit.footer;
+  refreshToken();
+}
+
+/** Request to the middleware: no credentials, no cache, aborted after SUBMIT.timeoutMs. */
+async function submitFetch(path, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SUBMIT.timeoutMs);
+  try {
+    const response = await fetch(SUBMIT.endpoint + path, { ...options, credentials: 'omit', cache: 'no-store', signal: controller.signal });
+    const body = await response.json().catch(() => null);
+    return { response, body };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Asks for a fresh token and plans its renewal; resolves to true when a token is held. */
+async function refreshToken() {
+  clearTimeout(_tokenTimer);
+  submitToken = null;
+  try {
+    const { response, body } = await submitFetch('/token');
+    const expiresAt = Date.parse(body?.expiresAt);
+    if (!response.ok || !isString(body?.token) || Number.isNaN(expiresAt)) return false;
+    submitToken = { token: body.token, expiresAt };
+    const delay = expiresAt - Date.now() - TOKEN_RENEW_MS;
+    if (delay > 0) _tokenTimer = setTimeout(refreshToken, Math.min(delay, 2 ** 31 - 1));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const tokenUsable = () => submitToken !== null && submitToken.expiresAt - Date.now() > TOKEN_MIN_LEFT_MS;
+
+/** Last successful submission `{ ref, at }` (no answer of the client), or null. */
+function lastSubmit() {
+  try {
+    const last = JSON.parse(localStorage.getItem(LAST_SUBMIT_KEY));
+    return isObject(last) && isString(last.ref) && isString(last.at) ? last : null;
+  } catch {
+    return null;
+  }
+}
+
+const isEmptyCase = data => simpleFields.every(id => !data[id].trim()) && !data.moscow.some(row => row.feature.trim());
+
+/** Click on "Envoyer mon dossier": checks, consent, sealing, sending, result. */
+async function submitCaseFile() {
+  if (submitBusy || submitBlocked) return;
+  field('submit_status').hidden = true;
+
+  const caseFile = buildCaseFile();
+  if (isEmptyCase(caseFile.data)) { showSubmitStatus('empty'); return; }
+  if (caseFileError(caseFile))    { showSubmitStatus('failed'); return; }
+
+  const last = lastSubmit();
+  const question = last
+    ? `${M.submit.again(last.ref, fmtDate(last.at.slice(0, 10)))} ${M.submit.consent}`
+    : M.submit.consent;
+  if (!confirm(question)) return;
+
+  setSubmitState({ busy: true });
+  const outcome = await sendSealed(caseFile);
+  setSubmitState({ busy: false });
+
+  if (outcome.key === 'sent') {
+    try { localStorage.setItem(LAST_SUBMIT_KEY, JSON.stringify({ ref: outcome.ref, at: new Date().toISOString() })); } catch { /* reference still shown */ }
+  }
+  if (outcome.key === 'token') refreshToken();
+  if (outcome.key === 'rateLimited') {
+    setSubmitState({ blocked: true });
+    setTimeout(() => setSubmitState({ blocked: false }), outcome.retryAfter * 1000);
+  }
+  showSubmitStatus(outcome.key, outcome.key === 'sent' ? outcome.ref : Math.ceil((outcome.retryAfter || 0) / 60));
+}
+
+/** Seals and posts the case file; resolves to `{ key, ref?, retryAfter? }`, never rejects. */
+async function sendSealed(caseFile) {
+  let sealed;
+  try {
+    sealed = await sealCaseFile(caseFile, SUBMIT.publicKey, SUBMIT.keyId);
+  } catch (err) {
+    console.warn('Sealing failed:', err.name);
+    return { key: 'failed' };
+  }
+  if (!tokenUsable() && !(await refreshToken())) return { key: 'network' };
+
+  const payload = JSON.stringify({
+    format:        'cadrage-client-sealed',
+    schemaVersion: caseFile.schemaVersion,
+    token:         submitToken.token,
+    email_confirm: field('email_confirm').value,
+    sealed,
+  });
+  if (utf8(payload).length > SUBMIT.maxBytes) return { key: 'tooLarge' };
+
+  try {
+    const { response, body } = await submitFetch('/submit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload,
+    });
+    if (response.status === 202 && isString(body?.ref)) return { key: 'sent', ref: body.ref };
+    const key = SUBMIT_STATUS_KEYS[response.status] || 'unavailable';
+    return key === 'rateLimited' ? { key, retryAfter: retryAfterSeconds(response) } : { key };
+  } catch {
+    return { key: 'network' };
+  }
+}
+
+/** Seconds to wait after a 429, from Retry-After (seconds or HTTP date), within bounds. */
+function retryAfterSeconds(response) {
+  const header  = response.headers.get('Retry-After') || '';
+  const seconds = /^\d+$/.test(header.trim()) ? Number(header) : (Date.parse(header) - Date.now()) / 1000;
+  return Math.min(Math.max(Math.ceil(seconds) || DEFAULT_RETRY_S, 1), MAX_RETRY_S);
+}
+
+function setSubmitState(change) {
+  if ('busy' in change)    submitBusy    = change.busy;
+  if ('blocked' in change) submitBlocked = change.blocked;
+  const btn = field('btn_submit');
+  btn.disabled    = submitBusy || submitBlocked;
+  btn.textContent = submitBusy ? M.submit.sending : M.text.submit;
+}
+
+/** Shows a message of M.submit.messages, with the fallback actions that fit it. */
+function showSubmitStatus(key, detail) {
+  const zone    = field('submit_status');
+  const message = M.submit.messages[key];
+  const text    = document.createElement('p');
+  text.textContent = typeof message === 'function' ? message(detail) : message;
+
+  const actions = document.createElement('div');
+  actions.className = 'submit-actions';
+  const addAction = (label, onClick) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-primary'; btn.textContent = label;
+    btn.addEventListener('click', onClick);
+    actions.appendChild(btn);
+  };
+  if (key === 'outdated') addAction(M.submit.reload, () => { flushSave(); location.reload(); });
+  if (SUBMIT_FALLBACK.includes(key)) addAction(M.text.saveFile, downloadCaseFile);
+
+  zone.dataset.status = key;
+  zone.classList.toggle('is-ok', key === 'sent');
+  zone.replaceChildren(text, actions);
+  zone.hidden = false;
+  zone.scrollIntoView({ block: 'center' });
+}
+
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 /** Escapes a value for a Markdown table cell (pipes, line breaks). */
@@ -1953,6 +2177,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Restore persisted state (or seed default jalons)
   restoreState();
+
+  // Sealed submission (client version, only once configured)
+  initSubmit();
 
   // Flush pending autosave before the tab is hidden or closed
   document.addEventListener('visibilitychange', () => {
