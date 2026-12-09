@@ -125,7 +125,7 @@ Les étapes 3 et 4 portent le même contrat (section 3) : un changement d'un cô
 
 ## 5. Points à vérifier
 
-- **Hébergement du middleware.** Le plan global (§2) le place sur l'offre o2switch ; l'ADR-018 de Productivity le décrit sur un VPS distinct. À confirmer avant l'étape 4 (origine CORS, proxy, adresse de l'endpoint).
+- **Hébergement du middleware.** Réglé le 2026-12-09 : nextcloud-middleware tourne sur un VPS Scaleway, région Berlin, hôte `middleware-prod` (ADR-018 de Productivity, contexte ; registre des accès), pas sur o2switch. L'outil (o2switch) et l'endpoint sont donc sur deux hôtes distincts : origine CORS, proxy et adresse de l'endpoint à fixer avant l'étape 4.
 - **Origine autorisée.** L'ADR-010 cite `https://bengogithub.github.io` et `client.html` ; la version client est aujourd'hui `cadrage-client.html?mode=client`, et l'outil doit passer sur `cadrage.<domaine>.fr` (D3), domaine pas encore acheté.
 - **Sauvegarde de la clé privée.** Perdre la clé rend les dossiers en attente illisibles ; la sauvegarde chiffrée du coffre (ADR-018, amendement du 2026-12-07) n'est pas encore en place.
 - **Validation du contenu.** Le serveur ne voit plus le dossier : la validation se fait dans la page avant scellement et à la relève sur le poste. Un dossier invalide n'apparaît qu'à la relève.
