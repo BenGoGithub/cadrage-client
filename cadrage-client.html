@@ -1805,6 +1805,72 @@ function downloadFile(content, ext, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// ── Submission (sealed) ────────────────────────────────────────────────────
+// The client version can send the case file to the provider, sealed in the
+// browser with the provider's public key: the server only stores a blob it
+// cannot read. Contract: docs/plans/plan-envoi-cadrage-submit.md, section 3.
+
+/** Sending stays disabled (button hidden, no request) until endpoint and key are set. */
+const SUBMIT = {
+  endpoint:  '',      // e.g. 'https://<middleware host>/cadrage', without trailing slash
+  publicKey: null,    // provider's ECDH P-256 public key as JWK (not secret)
+  keyId:     '',      // RFC 7638 thumbprint of publicKey
+  maxBytes:  262144,  // largest request body, same limit as the server
+  timeoutMs: 20000,
+};
+
+const SEAL_ALG  = 'ECDH-P256+HKDF-SHA256+AES-256-GCM';
+const SEAL_INFO = 'cadrage-client-sealed/v1';
+const EC_PARAMS = { name: 'ECDH', namedCurve: 'P-256' };
+
+const utf8 = text => new TextEncoder().encode(text);
+
+/** Base64url without padding (RFC 4648 §5). */
+function base64url(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** The four members that define an EC public key, in RFC 7638 order. */
+const publicJwk = ({ crv, kty, x, y }) => ({ crv, kty, x, y });
+
+/** RFC 7638 thumbprint (SHA-256, base64url) of an EC public key. */
+async function jwkThumbprint(jwk) {
+  return base64url(await crypto.subtle.digest('SHA-256', utf8(JSON.stringify(publicJwk(jwk)))));
+}
+
+/**
+ * Seals a case file for the holder of `recipientJwk`: ephemeral ECDH P-256,
+ * HKDF-SHA-256, then AES-256-GCM. Returns the `sealed` object of the contract.
+ * The ephemeral private key never leaves this function.
+ */
+async function sealCaseFile(caseFile, recipientJwk, keyId) {
+  const subtle    = crypto.subtle;
+  const recipient = await subtle.importKey('jwk', publicJwk(recipientJwk), EC_PARAMS, false, []);
+  const ephemeral = await subtle.generateKey(EC_PARAMS, false, ['deriveBits']);
+  const secret    = await subtle.deriveBits({ name: 'ECDH', public: recipient }, ephemeral.privateKey, 256);
+  const salt      = crypto.getRandomValues(new Uint8Array(32));
+  const iv        = crypto.getRandomValues(new Uint8Array(12));
+  const keyInput  = await subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
+  const key       = await subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt, info: utf8(SEAL_INFO) },
+    keyInput, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const additionalData = utf8(`${SEAL_ALG}|${keyId}|${caseFile.schemaVersion}`);
+  const ciphertext     = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData }, key, utf8(JSON.stringify(caseFile)));
+  return {
+    alg:        SEAL_ALG,
+    keyId,
+    epk:        publicJwk(await subtle.exportKey('jwk', ephemeral.publicKey)),
+    salt:       base64url(salt),
+    iv:         base64url(iv),
+    ciphertext: base64url(ciphertext),
+  };
+}
+
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 /** Escapes a value for a Markdown table cell (pipes, line breaks). */
