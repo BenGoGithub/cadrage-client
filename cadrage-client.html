@@ -128,6 +128,7 @@ main {
 .contact-row { display: flex; gap: .5rem; }
 .contact-row select { width: 10rem; flex: none; }
 .field-help { font-size: .78rem; color: var(--muted); }
+.field-warning { font-size: .8rem; font-weight: 600; color: #b45309; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .grid-1 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 
@@ -419,11 +420,12 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
       <div class="field" data-q="contact_value">
         <label for="contact_value"></label>
         <div class="contact-row">
-          <select id="contact_type" aria-label="Type de contact">
+          <select id="contact_type" aria-label="Type de contact" aria-describedby="contact_warning">
             <option value="">Type ?</option><option>E-mail</option><option>Téléphone</option><option>Autre</option>
           </select>
-          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen">
+          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen" aria-describedby="contact_warning">
         </div>
+        <p class="field-warning" id="contact_warning" role="status"></p>
         <p class="field-help">Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés 3 ans après notre dernier échange, puis supprimés.</p>
       </div>
     </div>
@@ -732,6 +734,12 @@ const MODES = {
     storageKey: 'cadrage_client_v1',
     resetConfirm: 'Réinitialiser le formulaire ? Toutes les données saisies seront perdues.',
     openConfirm:  'Ouvrir ce dossier ? La saisie en cours sera remplacée.',
+    contactWarnings: {
+      'E-mail':    'Adresse e-mail manquante.',
+      'Téléphone': 'Numéro de téléphone manquant.',
+      'Autre':     'Moyen de contact manquant.',
+      noType:      'Type de contact manquant.',
+    },
     unknownLabel: 'À confirmer',
     notePlaceholder: 'Précision (ex : à vérifier auprès du comptable)',
     featurePlaceholder: 'Ex : Formulaire de demande',
@@ -860,6 +868,12 @@ const MODES = {
     storageKey: 'cadrage_client_autonome_v1',
     resetConfirm: 'Recommencer à zéro ? Vos réponses seront effacées de cet appareil. Pensez à enregistrer votre dossier avant.',
     openConfirm:  'Ouvrir ce dossier ? Vos réponses actuelles seront remplacées.',
+    contactWarnings: {
+      'E-mail':    'Indiquez votre adresse e-mail.',
+      'Téléphone': 'Indiquez votre numéro de téléphone.',
+      'Autre':     'Indiquez comment vous joindre.',
+      noType:      "Précisez s'il s'agit d'un e-mail, d'un téléphone ou d'autre chose.",
+    },
     unknownLabel: 'Je ne sais pas encore',
     notePlaceholder: 'Une précision ? (ex : à vérifier auprès du comptable)',
     featurePlaceholder: 'Ex : Pouvoir faire une demande en ligne',
@@ -1362,6 +1376,22 @@ function clearForm() {
   writeAfter({});
   ['moscow_tbody', 'jalons_tbody', 'decisions_tbody'].forEach(id => { if (field(id)) field(id).innerHTML = ''; });
   unknownMeta = {};
+  checkContact();
+}
+
+// ── Contact check ──────────────────────────────────────────────────────────
+// A contact type without value (or the reverse) is flagged under the field.
+// It never blocks a save: losing the case file costs more than a missing contact.
+
+/** Shows the warning of an incomplete contact; returns it ('' when complete or empty). */
+function checkContact() {
+  const type  = val('contact_type');
+  const value = val('contact_value');
+  const warning = type && !value ? M.contactWarnings[type]
+                : !type && value ? M.contactWarnings.noType
+                : '';
+  field('contact_warning').textContent = warning;
+  return warning;
 }
 
 function initDefaults() {
@@ -1729,6 +1759,7 @@ function downloadCaseFile() {
     data:          collectData(),
   };
   downloadFile(JSON.stringify(file, null, 2), 'json', 'application/json');
+  if (checkContact()) field('contact_warning').scrollIntoView({ block: 'center' });
 }
 
 const FILE_ERRORS = {
@@ -1748,6 +1779,7 @@ async function openCaseFile(file) {
   try {
     clearForm();
     applyData(parsed.data);
+    checkContact();
   } catch (err) {
     console.warn('Case file rejected:', err);
     clearForm();
@@ -1883,6 +1915,11 @@ function setHeaderExpanded(expanded) {
 document.addEventListener('DOMContentLoaded', () => {
   applyMode();
   setHeaderExpanded(true);
+  field('contact_type').addEventListener('change', checkContact);
+  field('contact_value').addEventListener('blur', checkContact);
+  field('contact_value').addEventListener('input', () => {
+    if (field('contact_warning').textContent) checkContact();
+  });
   field('btn_toggle_header').addEventListener('click', e => {
     setHeaderExpanded(e.currentTarget.getAttribute('aria-expanded') !== 'true');
   });
