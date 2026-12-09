@@ -75,7 +75,8 @@ Hypothèse de travail, à valider avant le code (étapes 3 et 4). Le dossier res
     "alg": "ECDH-P256+HKDF-SHA256+AES-256-GCM",
     "keyId": "<empreinte de la clé publique>",
     "epk": "<clé publique éphémère, JWK>",
-    "iv": "<base64url>",
+    "salt": "<base64url, 32 octets>",
+    "iv": "<base64url, 12 octets>",
     "ciphertext": "<base64url du dossier version 1>"
   }
 }
@@ -83,7 +84,11 @@ Hypothèse de travail, à valider avant le code (étapes 3 et 4). Le dossier res
 
 - `email_confirm` est le honeypot de l'ADR-010 : rempli = refus silencieux (réponse 202 sans stockage).
 - Le chiffrement se fait avec l'API Web Crypto du navigateur, sans bibliothèque (règle « zéro dépendance » du dépôt). Le choix exact de la courbe se vérifie à l'étape 3 contre les navigateurs visés.
-- La clé publique est écrite dans la page (elle n'est pas secrète) ; `keyId` permet de changer de clé sans casser les envois en cours.
+- La clé publique est écrite dans la page (elle n'est pas secrète) ; `keyId` permet de changer de clé sans casser les envois en cours. `keyId` est l'empreinte RFC 7638 de la clé publique (SHA-256 du JWK canonique `crv`, `kty`, `x`, `y`, en base64url).
+- Scellement, à refaire à l'identique à la relève : une paire ECDH P-256 éphémère par envoi (`epk` ne porte que `kty`, `crv`, `x`, `y`) ; secret partagé de 256 bits ; clé AES-256-GCM dérivée par HKDF-SHA-256 avec `salt` et le contexte (`info`) `cadrage-client-sealed/v1` ; chiffrement AES-GCM avec `iv`, étiquette de 128 bits en fin de `ciphertext`, et pour données associées la chaîne UTF-8 `alg|keyId|schemaVersion` (exemple : `ECDH-P256+HKDF-SHA256+AES-256-GCM|<keyId>|1`). Une enveloppe dont un de ces trois champs a changé ne se déchiffre pas.
+- Le texte chiffré est le dossier version 1 en JSON UTF-8. Un exemple figé (clé de test, enveloppe, dossier attendu) est dans `tests/fixtures/sealed-v1.json`.
+- Taille maximale de l'enveloppe : 256 Kio (262 144 octets), même valeur dans la page (contrôle avant l'envoi) et sur le serveur (413).
+- CORS : la page lit le code de réponse, le corps JSON et l'en-tête `Retry-After` ; le serveur doit donc exposer cet en-tête (`Access-Control-Expose-Headers: Retry-After`). La page n'envoie ni cookie ni identifiant (`credentials: omit`).
 - Le dossier n'est jamais envoyé en clair, même en secours : en cas d'échec, la page propose d'enregistrer le fichier (option B).
 
 ### Réponses
