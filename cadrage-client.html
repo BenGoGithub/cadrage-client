@@ -54,7 +54,9 @@ body {
 .btn-toggle:hover { background: rgba(255,255,255,.15); }
 
 /* ── Toolbar ── */
-.toolbar { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+.toolbar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
+.toolbar .btn-reset { margin-left: auto; }
+.toolbar-help { margin-top: .5rem; }
 
 /* ── Main ── */
 main {
@@ -236,14 +238,13 @@ select[data-priority="Won't"]  { border-left: 3px solid var(--c-wont);   color: 
 /* ── Buttons ── */
 button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit; font-weight: 500; transition: background .15s, box-shadow .15s; }
 
-.btn-primary   { background: var(--accent); color: #fff; padding: .55rem 1.1rem; font-size: .85rem; }
-.btn-primary:hover { background: var(--accent-dark); }
-
 .btn-secondary { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3); padding: .55rem 1.1rem; font-size: .85rem; }
 .btn-secondary:hover { background: rgba(255,255,255,.25); }
 
-.btn-danger    { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: .55rem 1.1rem; font-size: .85rem; }
-.btn-danger:hover { background: #fee2e2; }
+.btn-header-primary { background: #fff; color: var(--accent-dark); padding: .55rem 1.1rem; font-size: .85rem; }
+.btn-header-primary:hover { background: var(--accent-light); }
+.btn-reset { background: none; color: #fff; text-decoration: underline; padding: .55rem .5rem; font-size: .8rem; opacity: .85; }
+.btn-reset:hover { opacity: 1; }
 
 .btn-add {
   display: block;
@@ -306,6 +307,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 @media print {
   .app-header .toolbar,
   .btn-toggle,
+  .toolbar-help,
   .tip-card,
   .btn-add,
   .btn-del,
@@ -365,15 +367,17 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   </div>
   <div class="header-panel" id="header_panel">
     <p data-text="subtitle"></p>
+    <!-- Main action first, then secondary actions, then reset, set apart. -->
     <div class="toolbar">
-    <button id="btn_export_client" class="btn-secondary" data-only="internal">⬇ Export client</button>
-    <button id="btn_export_full"   class="btn-primary"   data-only="internal">⬇ Export complet</button>
-    <button id="btn_export"        class="btn-primary"   data-only="client">⬇ Télécharger mes réponses</button>
-    <button id="btn_save_file"     class="btn-secondary" data-text="saveFile"></button>
-    <button id="btn_open_file"     class="btn-secondary" data-text="openFile"></button>
-    <input  id="open_file_input"   type="file" accept=".json,application/json" hidden>
-    <button id="btn_reset"         class="btn-danger"    data-text="reset"></button>
+      <button id="btn_save_file"     class="btn-header-primary" data-text="saveFile"></button>
+      <button id="btn_open_file"     class="btn-secondary"      data-text="openFile"></button>
+      <input  id="open_file_input"   type="file" accept=".json,application/json" hidden>
+      <button id="btn_export_client" class="btn-secondary"      data-only="internal">⬇ Export client</button>
+      <button id="btn_export_full"   class="btn-secondary"      data-only="internal">⬇ Export complet</button>
+      <button id="btn_export"        class="btn-secondary"      data-only="client">📄 Version lisible</button>
+      <button id="btn_reset"         class="btn-reset"          data-text="reset"></button>
     </div>
+    <p class="toolbar-help" data-only="client">Enregistrez votre dossier pour nous l'envoyer, ou pour le reprendre plus tard sur cet appareil ou un autre.</p>
   </div>
   <p class="last-saved" id="last_saved"></p>
 </header>
@@ -854,7 +858,7 @@ const MODES = {
 
   client: {
     storageKey: 'cadrage_client_autonome_v1',
-    resetConfirm: 'Recommencer à zéro ? Toutes vos réponses seront effacées.',
+    resetConfirm: 'Recommencer à zéro ? Vos réponses seront effacées de cet appareil. Pensez à enregistrer votre dossier avant.',
     openConfirm:  'Ouvrir ce dossier ? Vos réponses actuelles seront remplacées.',
     unknownLabel: 'Je ne sais pas encore',
     notePlaceholder: 'Une précision ? (ex : à vérifier auprès du comptable)',
@@ -873,8 +877,8 @@ const MODES = {
       title:    'Cadrage de votre projet',
       subtitle: 'Quelques minutes pour nous aider à bien comprendre votre besoin avant notre rendez-vous',
       reset:    '↺ Recommencer',
-      saveFile: '💾 Enregistrer mon dossier',
-      openFile: '📂 Ouvrir un dossier',
+      saveFile: '💾 Enregistrer',
+      openFile: '📂 Reprendre un dossier',
       s1: '1. Vous',
       s2: "2. Comment ça se passe aujourd'hui ?",
       s2_help: 'Ces détails nous aident à bien cerner votre quotidien.',
@@ -895,7 +899,7 @@ const MODES = {
     labels: {
       client_name:         'Votre nom ou celui de votre structure',
       contact_name:        'Qui sera notre interlocuteur principal ?',
-      contact_value:       'Comment préférez-vous être recontacté(e) ?',
+      contact_value:       'Comment préférez-vous être contacté(e) ?',
       activity_sector:     'Votre activité / secteur',
       current_management:  "Comment gérez-vous ça aujourd'hui ?",
       existing_tools:      'Utilisez-vous déjà des outils ?',
