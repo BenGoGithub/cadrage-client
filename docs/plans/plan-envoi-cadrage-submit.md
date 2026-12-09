@@ -75,7 +75,8 @@ Hypothèse de travail, à valider avant le code (étapes 3 et 4). Le dossier res
     "alg": "ECDH-P256+HKDF-SHA256+AES-256-GCM",
     "keyId": "<empreinte de la clé publique>",
     "epk": "<clé publique éphémère, JWK>",
-    "iv": "<base64url>",
+    "salt": "<base64url, 32 octets>",
+    "iv": "<base64url, 12 octets>",
     "ciphertext": "<base64url du dossier version 1>"
   }
 }
@@ -83,7 +84,11 @@ Hypothèse de travail, à valider avant le code (étapes 3 et 4). Le dossier res
 
 - `email_confirm` est le honeypot de l'ADR-010 : rempli = refus silencieux (réponse 202 sans stockage).
 - Le chiffrement se fait avec l'API Web Crypto du navigateur, sans bibliothèque (règle « zéro dépendance » du dépôt). Le choix exact de la courbe se vérifie à l'étape 3 contre les navigateurs visés.
-- La clé publique est écrite dans la page (elle n'est pas secrète) ; `keyId` permet de changer de clé sans casser les envois en cours.
+- La clé publique est écrite dans la page (elle n'est pas secrète) ; `keyId` permet de changer de clé sans casser les envois en cours. `keyId` est l'empreinte RFC 7638 de la clé publique (SHA-256 du JWK canonique `crv`, `kty`, `x`, `y`, en base64url).
+- Scellement, à refaire à l'identique à la relève : une paire ECDH P-256 éphémère par envoi (`epk` ne porte que `kty`, `crv`, `x`, `y`) ; secret partagé de 256 bits ; clé AES-256-GCM dérivée par HKDF-SHA-256 avec `salt` et le contexte (`info`) `cadrage-client-sealed/v1` ; chiffrement AES-GCM avec `iv`, étiquette de 128 bits en fin de `ciphertext`, et pour données associées la chaîne UTF-8 `alg|keyId|schemaVersion` (exemple : `ECDH-P256+HKDF-SHA256+AES-256-GCM|<keyId>|1`). Une enveloppe dont un de ces trois champs a changé ne se déchiffre pas.
+- Le texte chiffré est le dossier version 1 en JSON UTF-8. Un exemple figé (clé de test, enveloppe, dossier attendu) est dans `tests/fixtures/sealed-v1.json`.
+- Taille maximale de l'enveloppe : 256 Kio (262 144 octets), même valeur dans la page (contrôle avant l'envoi) et sur le serveur (413).
+- CORS : la page lit le code de réponse, le corps JSON et l'en-tête `Retry-After` ; le serveur doit donc exposer cet en-tête (`Access-Control-Expose-Headers: Retry-After`). La page n'envoie ni cookie ni identifiant (`credentials: omit`).
 - Le dossier n'est jamais envoyé en clair, même en secours : en cas d'échec, la page propose d'enregistrer le fichier (option B).
 
 ### Réponses
@@ -115,7 +120,7 @@ Une seule écriture : la tâche de triage « Cadrage reçu — réf. R-AAAAMMJJ-
 |---|-------|-------|-----------|-----------|
 | 1 | Trancher D4 : fait le 2026-12-09, option C | — | Décision du mainteneur | — |
 | 2 | Amender l'ADR-010 : stockage scellé, tâche neutre, plus de note brute, relève ; noter l'origine autorisée définitive (le domaine de l'outil, plus `bengogithub.github.io`) | Productivity | Prompt Claude IDE | 1 |
-| 3 | Bouton « Envoyer mon dossier » dans la version client : jeton, scellement Web Crypto, messages par code de réponse, repli sur l'enregistrement du fichier ; mention RGPD et durée D6 au moment de l'envoi | cadrage-client (`cadrage-client.html` seul) | Fil, après accord sur un plan de code | 1 ; tests contre un faux serveur possibles avant 4 |
+| 3 | Bouton « Envoyer mon dossier » dans la version client : jeton, scellement Web Crypto, messages par code de réponse, repli sur l'enregistrement du fichier ; mention RGPD et durée D6 au moment de l'envoi | cadrage-client (`cadrage-client.html` seul) | Fil, après accord sur un plan de code (plan : `docs/plans/plan-code-bouton-envoi.md`) | 1 ; tests contre un faux serveur possibles avant 4 |
 | 4 | Routes `GET /cadrage/token`, `POST /cadrage/submit`, `GET` et `DELETE /cadrage/inbox`, stockage des fichiers scellés, tâche neutre, CORS, honeypot, limitation par IP, purge | nextcloud-middleware | Prompt Claude dev (le dépôt se déploie à la fusion) | 2 |
 | 5 | Commande de relève et de déchiffrement sur la station, clé privée hors de tout dépôt, rangement dans le coffre | À décider (défaut proposé : script dans Productivity, lancé sur la station) | Prompt Claude IDE | 4 |
 | 6 | Génération de la paire de clés sur la station, clé publique copiée dans la page, sauvegarde de la clé privée | Poste | Geste du mainteneur | 3, 5 |

@@ -1,0 +1,66 @@
+{
+  "note": "Frozen example of a sealed envelope. TEST KEY ONLY: this private key protects nothing, it exists so that an unsealing implementation can be checked without a browser. Fictitious case file.",
+  "testPrivateKey": {
+    "key_ops": [
+      "deriveBits"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "1jFrpfJof4UMy87xujIXZscNbEaoeRaBe_KyXmfR-B8",
+    "y": "Xc7knWTNvR_v0xer8ZLAUcXF6ji8P3PnV1F7G5f8OxQ",
+    "crv": "P-256",
+    "d": "S860h-Jj_TVOxYQe8pIgV0I1MNRF0DeRXd-BmYcxWow"
+  },
+  "envelope": {
+    "format": "cadrage-client-sealed",
+    "schemaVersion": 1,
+    "token": "<token>",
+    "email_confirm": "",
+    "sealed": {
+      "alg": "ECDH-P256+HKDF-SHA256+AES-256-GCM",
+      "keyId": "ccCt7y7Z5O-5_A8K2wkl2ceCOwtv9E-AUgPGmsogy2w",
+      "epk": {
+        "crv": "P-256",
+        "kty": "EC",
+        "x": "-NHG9s2Oa1h6zzTIBcSiK4NDY_wpuIcnBHjay9XhVo0",
+        "y": "P14B5-bLaspYJjAHhGXKZ6shJ-jTi1rrNe7s1GAL50o"
+      },
+      "salt": "riB1HL0tHu2VJZ9NdA0xMwxybNOPV_rAZLeNIMX2CrY",
+      "iv": "uJcVFaEsVUIcGgSN",
+      "ciphertext": "sku1hhOM7Be6rIWzZDb1b9fW2XyWy6ZT8wdq2kOBlK-R6LrSBmtOc384XLmWH-s_OX78XR4GY1Vb4bbdYfutjP7jXCMCdDjzydNoFMuROVSWUcnuRXqExQjEcQzEHJEhq2Z-XugMn-AAXfKNwfrPaTfaMuijEQODuMF6DDSe7Z3T0BKvMNRSM1vYh9z87kZ2E64PBIaLt_rY6zQl9VSw7GuIgLexp2VkqpT1GYPfpEAtoCR9pf5LXXJJrr-spyEBbHLKmxv4YVc4GmgnddV-2svyy64G8Dshv1MZ81lzYa7pshP7jpXuaOnXIx-aTgVjY5ECVhfCuaH96jXEWNM8vFkrfhrLAqoOg3CyGg9Zdaqn3o6Lxg4XFjv1FGt-fOHTM-W1c-BHfPjJEf5ZKj_f4vXH6glXWt3gA7P_kkpW7-T1L3selgrg1FrmjqXJke2OnmF_nEw8vCogaT1rfCmbK8Hjg0564oPRrl-CgcPoJ86Cz7TgWaqUi8UdwXhaHVD0YLEubHYbL607KSjfqWVvwyDRQefR41dIW3EUwKqXIElbqxXKZVEu_6gSccHIkgHEJShQzMJPZSZhQTJqGDNKyrsHcSFwA3UsokBlTNpNMTapcsgkq_WsIkQ"
+    }
+  },
+  "caseFile": {
+    "format": "cadrage-client",
+    "schemaVersion": 1,
+    "mode": "client",
+    "exportedAt": "2026-01-01T00:00:00.000Z",
+    "data": {
+      "client_name": "Atelier Fictif",
+      "contact_type": "E-mail",
+      "contact_value": "contact@exemple.test",
+      "frustrations": "Relances à la main",
+      "states": {
+        "payment": {
+          "unknown": true,
+          "note": "à vérifier"
+        }
+      },
+      "moscow": [
+        {
+          "feature": "Demande en ligne",
+          "type": "Fonctionnalité",
+          "priority": "Must",
+          "why": "",
+          "source": "",
+          "detail": ""
+        }
+      ],
+      "after": {
+        "updates": {
+          "provider": true
+        }
+      }
+    }
+  }
+}
