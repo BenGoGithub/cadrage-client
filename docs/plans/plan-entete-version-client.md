@@ -1,6 +1,6 @@
 # Plan — alléger l'en-tête de la version client
 
-Estimé : 1 séance · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09 · Statut : plan à valider avant tout code
+Estimé : 1 séance · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09 · Statut : points ouverts tranchés le 2026-12-09, code après accord sur le plan
 
 ## TL;DR
 
@@ -14,7 +14,7 @@ Ce plan propose quatre changements, tous dans `cadrage-client.html` et tous couv
 2. Changements proposés
 3. Tests
 4. Étapes et commits
-5. Points à trancher
+5. Points tranchés
 6. Hors périmètre
 
 ## 1. Constats mesurés
@@ -32,7 +32,7 @@ Autres constats, à la lecture de la page et de la capture à 360 px :
 - **Bouton invisible** : « ⬇ Télécharger mes réponses » a le style `btn-primary`, du même bleu que le bandeau ; sur le bandeau il se lit comme un simple texte, sans cadre.
 - **Deux boutons pour « garder mes réponses »** : « Télécharger mes réponses » (Markdown, lisible) et « Enregistrer mon dossier » (JSON, celui qu'il faut envoyer et qu'on peut rouvrir). Le client ne sait pas lequel choisir ; le pied de page demande le second.
 - **« Ouvrir un dossier »** : le client ne comprend pas qu'il sert à reprendre un dossier enregistré, sur le même appareil ou sur un autre (retour du test, 12 h 14).
-- **« Recommencer »** : action destructive placée au même niveau que les autres, libellé à simplifier (retour du test, 12 h 08).
+- **« Recommencer »** : action destructive placée au même niveau que les autres (retour du test, 12 h 08).
 - **Contact incomplet** : type « E-mail » choisi sans adresse, enregistré sans alerte (constat dans le fichier du test).
 - **Libellé du contact** : « Comment préférez-vous être recontacté(e) ? » alors qu'il s'agit d'un premier contact.
 
@@ -50,18 +50,18 @@ Le code reste partagé entre les deux modes (règle du dépôt : toute évolutio
 
 ### 2.2 Boutons réordonnés, libellés allégés
 
-Ordre proposé dans la barre, de gauche à droite : l'action principale, puis les actions secondaires, puis l'effacement, séparé des autres (marge à gauche sur PC, ligne à part sur téléphone).
+Ordre proposé dans la barre, de gauche à droite : l'action principale, puis les actions secondaires, puis « Recommencer », séparé des autres (marge à gauche sur PC, ligne à part sur téléphone).
 
 | Bouton (id inchangé) | Version client aujourd'hui | Version client proposée | Style proposé |
 |----------------------|----------------------------|-------------------------|---------------|
 | `btn_save_file` | 💾 Enregistrer mon dossier | 💾 Enregistrer | principal (fond blanc, texte bleu) |
 | `btn_open_file` | 📂 Ouvrir un dossier | 📂 Reprendre un dossier | secondaire |
 | `btn_export` | ⬇ Télécharger mes réponses | 📄 Version lisible | secondaire |
-| `btn_reset` | ↺ Recommencer | Tout effacer | discret (texte souligné, sans fond) |
+| `btn_reset` | ↺ Recommencer | ↺ Recommencer (inchangé) | discret (texte souligné, sans fond) |
 
 - Nouveau style `btn-header-primary` (fond blanc, texte bleu) pour l'action principale sur le bandeau : corrige le bouton invisible. `btn-primary` reste pour les boutons hors bandeau.
 - Une ligne d'aide sous les boutons, dans la zone repliable, version client seulement : « Enregistrez votre dossier pour nous l'envoyer ou le reprendre plus tard, sur ce téléphone ou un autre appareil. » Elle remplace l'explication que les libellés ne portent plus.
-- Message de confirmation de l'effacement (`resetConfirm`) : « Recommencer à zéro ? Toutes vos réponses seront effacées. » devient « Tout effacer ? Vos réponses seront supprimées de cet appareil. Pensez à enregistrer votre dossier avant. »
+- Message de confirmation de l'effacement (`resetConfirm`) : « Recommencer à zéro ? Toutes vos réponses seront effacées. » devient « Recommencer à zéro ? Vos réponses seront effacées de cet appareil. Pensez à enregistrer votre dossier avant. »
 - Outil interne : libellés inchangés, seul l'ordre suit la même logique (sauvegarder, ouvrir, exports, réinitialiser).
 - Libellé du contact (version client) : « Comment préférez-vous être recontacté(e) ? » devient « Comment préférez-vous être contacté(e) ? ». Même changement dans le canevas `cadrage-projet-client.md` (ligne « Moyen de contact préféré »), qui est la spec de référence.
 
@@ -76,7 +76,7 @@ Ordre proposé dans la barre, de gauche à droite : l'action principale, puis le
 ### 2.4 Mise en page sur téléphone (≤ 640 px)
 
 - Bandeau : marge intérieure réduite (`.75rem 1rem`), titre à `1.05rem`, sous-titre masqué une fois replié.
-- Barre de boutons en grille de deux colonnes ; « Tout effacer » sur sa propre ligne, aligné à droite.
+- Barre de boutons en grille de deux colonnes ; « Recommencer » sur sa propre ligne, aligné à droite.
 - `main` : marge haute `1rem` au lieu de `2rem` ; cartes à `1rem` de marge intérieure au lieu de `1.5rem`.
 - Contact : le sélecteur de type passe au-dessus du champ (colonne), le champ retrouve toute la largeur (110 px aujourd'hui à 360 px).
 - Carte d'astuce (dictée) : texte inchangé (décision du 2026-12-09), marge intérieure réduite.
@@ -108,12 +108,10 @@ Branche `claude/entete-version-client` depuis `actualisation` à jour, PR vers `
 
 Documentation et code dans des commits séparés. `npm test` passe avant chaque push.
 
-## 5. Points à trancher
+## 5. Points tranchés (2026-12-09)
 
-Le reste se tranche par les recommandations ci-dessus. Deux points méritent une confirmation avant le code :
-
-- **« Recontacter » ou « Recommencer »** : les notes du test parlent de simplifier « Recommencer » ; la demande transmise parle de « Recontacter » qui devient « Contacté ». Ce plan fait les deux (libellé du contact et « Tout effacer »). À corriger si une seule des deux lectures est la bonne.
-- **Garder « Version lisible » côté client** : recommandé, parce que le client peut vouloir relire ou imprimer ses réponses sans ouvrir un fichier JSON. L'autre option est de retirer ce bouton de la version client pour ne garder que trois boutons ; l'export Markdown resterait dans l'outil interne.
+- **Libellé du contact** : la demande portait sur « recontacté(e) », qui devient « Comment préférez-vous être contacté(e) ? ». Le libellé « ↺ Recommencer » reste tel quel ; seuls sa place et son style changent.
+- **« Version lisible » côté client** : gardé, pour que le client puisse relire ou imprimer ses réponses sans ouvrir un fichier JSON.
 
 ## 6. Hors périmètre
 
