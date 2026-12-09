@@ -22,6 +22,7 @@ HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN · Tes
 - **Notes de décision** : date, décision, raison, source, à revoir si
 - **Autosave** : sauvegarde silencieuse dans `localStorage` (debounce 300 ms, écriture forcée à la fermeture de l'onglet), heure de dernière sauvegarde affichée ; les saisies faites avant la version 2 sont reprises
 - **Dossier JSON** : « Sauvegarder le dossier » enregistre tout le cadrage dans un fichier versionné ; « Ouvrir un dossier » le recharge, dans les deux modes (format : `docs/schema-cadrage-v1.md`). Le client envoie son dossier, l'outil interne l'ouvre sans ressaisie
+- **Envoi chiffré** (version client, pas encore en service) : « Envoyer mon dossier » chiffre le dossier dans le navigateur avec la clé publique du prestataire, puis l'envoie ; le serveur ne garde qu'un fichier qu'il ne peut pas lire. Le bouton reste caché tant que l'adresse d'envoi et la clé ne sont pas renseignées dans `SUBMIT` (`cadrage-client.html`) ; en cas d'échec, la page propose d'enregistrer le fichier (contrat : `docs/plans/plan-envoi-cadrage-submit.md`)
 - **Moyen de contact** : un seul, au choix du client, avec la mention de durée de conservation
 - **Export client** : Markdown des sections 1–9 et de la liste des inconnues
 - **Export complet** : export client + notes de décision internes
@@ -58,7 +59,7 @@ Les données sont persistées localement entre les sessions.
 
 ### Tests
 
-Tests de bout en bout de la page dans Chromium sans interface : aller-retour du dossier JSON (interne et client), fichiers refusés, export Markdown, nom de fichier, reprise des anciennes sauvegardes. Données fictives uniquement. Prérequis : Node.js 20 ou plus.
+Tests de bout en bout de la page dans Chromium sans interface : aller-retour du dossier JSON (interne et client), fichiers refusés, export Markdown, nom de fichier, reprise des anciennes sauvegardes, scellement du dossier (rouvert en Node avec une clé de test) et envoi contre un faux serveur (aucune requête ne sort du poste). Données fictives uniquement. Prérequis : Node.js 20 ou plus.
 
 ```bash
 npm install
@@ -87,7 +88,7 @@ Aucune configuration serveur requise : les pages sont statiques.
 | `client.html` | Redirection vers `cadrage-client.html?mode=client`, pour les liens déjà envoyés |
 | `cadrage-projet-client.md` | Canevas source — spec des 9 sections (version 2) |
 | `docs/schema-cadrage-v1.md` | Format du dossier JSON (version 1) |
-| `tests/` | Tests de bout en bout (`npm test`) |
+| `tests/` | Tests de bout en bout (`npm test`) ; `tests/fixtures/sealed-v1.json` : exemple figé d'enveloppe scellée, avec une clé de test qui ne protège rien |
 | `package.json` | Script de test et dépendance de développement (Playwright) ; rien n'est chargé par la page |
 | `docs/plans/` | Plans d'évolution de l'outil |
 | `docs/decisions/` | Décisions propres à l'outil |
@@ -99,7 +100,7 @@ Sauvegarder le dossier avant toute réinitialisation ; « Ouvrir un dossier » p
 
 ## Données client
 
-Les données saisies restent dans le navigateur. Aucun cadrage rempli, dossier JSON ni export ne doit être commité : ils sont conservés hors dépôt, en local, 3 ans après le dernier contact avec le client, puis supprimés.
+Les données saisies restent dans le navigateur ; une fois l'envoi en service, elles n'en sortent que chiffrées, à la demande du client. Aucun cadrage rempli, dossier JSON ni export ne doit être commité : ils sont conservés hors dépôt, en local, 3 ans après le dernier contact avec le client, puis supprimés.
 
 ## Licence
 

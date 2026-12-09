@@ -48,6 +48,10 @@ Même objet que la sauvegarde automatique du navigateur. Les identifiants sont c
 - Un fichier illisible ou mal formé est refusé sans toucher à la saisie en cours : clé présente avec un autre type que celui du tableau, ou valeur hors de sa liste (`contact_type`, `type`, `priority`, `source` du MoSCoW, listes du budget). Une clé absente prend sa valeur vide ; une clé inconnue est ignorée.
 - La saisie faite juste avant l'ouverture est sauvegardée d'abord : un refus ne la perd pas.
 
+## Envoi
+
+« Envoyer mon dossier » (version client) envoie ce même dossier, en JSON UTF-8, scellé dans une enveloppe `cadrage-client-sealed` : il n'est jamais transmis en clair. Enveloppe, scellement et réponses : `docs/plans/plan-envoi-cadrage-submit.md`, section 3. Exemple figé : `tests/fixtures/sealed-v1.json`.
+
 ## Évolution
 
 Ajouter une clé facultative ne change pas la version. Renommer, retirer ou changer le sens d'une clé fait passer `schemaVersion` à 2, avec une conversion depuis la version 1 dans la page.
