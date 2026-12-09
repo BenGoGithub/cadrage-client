@@ -19,7 +19,9 @@ Au-delà (v3, hors périmètre) : modèles par type de projet, CADR-AGENT branch
 
 ## 2. Infrastructure disponible
 
-Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'hébergement de l'outil (statique), de nextcloud-middleware (NodeJS ou Python via cPanel) et, si besoin, des sites clients isolés en sous-comptes (Lunes). Héberger le site d'un client sur ce compte implique un contrat d'hébergement, une refacturation et une réversibilité prévue.
+Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'hébergement de l'outil (statique) et, si besoin, des sites clients isolés en sous-comptes (Lunes). Héberger le site d'un client sur ce compte implique un contrat d'hébergement, une refacturation et une réversibilité prévue.
+
+nextcloud-middleware n'est pas sur o2switch : il tourne sur un VPS Scaleway, machine en région Berlin (Allemagne), hôte `middleware-prod` (Productivity, ADR-018, contexte ; registre des accès `docs/acces/index.md`).
 
 ## 3. Décisions à prendre avant de démarrer
 
@@ -57,7 +59,7 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 - Export « Sauvegarder le dossier » et import « Ouvrir un dossier » (format versionné).
 - La version client exporte le même JSON ; l'outil interne l'importe sans ressaisie.
 - Le schéma JSON versionné sert de contrat à POST /cadrage/submit (première étape de la tâche ouverte : schéma, codes de réponse, jeton anti-robot).
-- L'endpoint lui-même reste une tâche nextcloud-middleware, à faire après GT3, hébergé sur o2switch.
+- L'endpoint lui-même reste une tâche nextcloud-middleware, à faire après GT3, sur le VPS Scaleway du middleware (§2).
 
 ### GT4 — Traçabilité · Dev · page alignée sur le canevas version 2 le 2026-12-07 (b2f2773)
 
@@ -82,5 +84,5 @@ GT1 → GT2 → GT3 → GT4, et GT5 démarre dès GT3 livrée (le JSON protège 
 ## 6. Points à vérifier
 
 - GitHub Pages publie main depuis le 2026-12-05, jusqu'au passage en privé.
-- Hébergement de nextcloud-middleware (§2 : o2switch) à confirmer : voir `docs/plans/plan-envoi-cadrage-submit.md` §5.
+- Origine CORS et adresse de l'endpoint : l'outil (o2switch) et le middleware (VPS Scaleway) sont sur deux hôtes distincts ; voir `docs/plans/plan-envoi-cadrage-submit.md` §5.
 - Ligne Estimé / Réel à ajouter sur la tâche ouverte, selon les conventions globales.
