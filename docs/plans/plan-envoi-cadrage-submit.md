@@ -1,12 +1,12 @@
 # Plan — envoi du dossier de cadrage (`POST /cadrage/submit`)
 
-Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09 · Statut : proposé, à relire avant tout code
+Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09 · Statut : D4 tranchée le 2026-12-09 (option C), contrat à valider avant tout code
 
 ## TL;DR
 
 L'envoi direct du dossier par le client est prévu par la décision D4 du plan global et par l'ADR-010 du dépôt Productivity (formulaire → nextcloud-middleware → SQLite → note et tâche Nextcloud). Depuis le 2026-12-07, une règle plus récente le contredit : les données d'un client restent en local, sur les trois axes (stockage, traitement, écriture), dans le coffre privé (amendement du 2026-12-07 de l'ADR-018 de Productivity). L'ADR-010 tel quel ferait stocker le dossier sur le serveur du middleware et dans Nextcloud, et mettrait le nom du client dans le titre d'une tâche, donc dans l'instantané quotidien des tâches publié sur GitHub.
 
-Recommandation : une **boîte aux lettres scellée**. La page chiffre le dossier dans le navigateur avec une clé publique ; le middleware ne garde qu'un fichier illisible et crée dans Nextcloud une tâche neutre (« Cadrage reçu — réf. R-… », sans nom) ; le dossier n'est déchiffré que sur le poste, puis rangé dans le coffre. Jusqu'à la mise en service, le client continue d'envoyer son fichier JSON.
+Décision du 2026-12-09 : une **boîte aux lettres scellée**. La page chiffre le dossier dans le navigateur avec une clé publique ; le middleware ne garde qu'un fichier illisible et crée dans Nextcloud une tâche neutre (« Cadrage reçu — réf. R-… », sans nom) ; le dossier n'est déchiffré que sur le poste, puis rangé dans le coffre. Jusqu'à la mise en service, le client continue d'envoyer son fichier JSON.
 
 Ce document est un plan seulement : nextcloud-middleware se déploie à la fusion, son code passera par un prompt ; le code de cette page s'écrira après accord sur ce plan.
 
@@ -47,13 +47,13 @@ Ce document est un plan seulement : nextcloud-middleware se déploie à la fusio
 | **C. Boîte aux lettres scellée (recommandée)** | La page chiffre le dossier avec une clé publique ; le middleware stocke un fichier illisible ; tâche neutre dans Nextcloud ; relève et déchiffrement sur le poste ; rangement dans le coffre | Oui : chiffré, le serveur reste Local au sens de l'ADR-018 D1 ; Nextcloud et GitHub ne voient qu'une référence | Moyen : chiffrement dans la page (API Web Crypto du navigateur, sans dépendance), relève sur le poste | Le serveur ne peut plus valider le contenu, seulement l'enveloppe ; la clé privée devient un point critique (perte = dossiers illisibles). |
 | **D. Abandonner l'envoi direct** | Retrait de D4 et de l'ADR-010 | Oui | Nul | Le besoin initial (éviter la pièce jointe) n'est pas couvert. |
 
-**Recommandation : C, avec B comme mode d'attente.** C est la seule option qui garde l'envoi direct sans contredire la règle du 2026-12-07, et elle reste dans l'esprit de l'ADR-010 (pas de service tiers, rien perdu si Nextcloud est indisponible). B reste en service tant que le domaine, le déploiement et le middleware ne sont pas prêts, et comme repli si l'envoi échoue. A n'est pas recommandée : elle crée un écart nouveau, contraire à l'effet cliquet.
+**Décision du 2026-12-09 : C, avec B comme mode d'attente** (recommandation suivie). C est la seule option qui garde l'envoi direct sans contredire la règle du 2026-12-07, et elle reste dans l'esprit de l'ADR-010 (pas de service tiers, rien perdu si Nextcloud est indisponible). B reste en service tant que le domaine, le déploiement et le middleware ne sont pas prêts, et comme repli si l'envoi échoue. A n'est pas recommandée : elle crée un écart nouveau, contraire à l'effet cliquet.
 
 **Ce que la décision change ailleurs.** L'ADR-010 vit dans Productivity, où ce dépôt n'écrit pas : l'option C demande un amendement de l'ADR-010 (destination et stockage), à écrire côté Productivity. Côté cadrage-client, la ligne D4 du plan global renvoie à ce plan.
 
-## 3. Contrat proposé (option recommandée)
+## 3. Contrat proposé (option retenue)
 
-Hypothèse de travail, à valider avec la décision. Le dossier reste exactement celui de `docs/schema-cadrage-v1.md` ; il est seulement scellé avant l'envoi.
+Hypothèse de travail, à valider avant le code (étapes 3 et 4). Le dossier reste exactement celui de `docs/schema-cadrage-v1.md` ; il est seulement scellé avant l'envoi.
 
 ### Parcours
 
@@ -113,7 +113,7 @@ Une seule écriture : la tâche de triage « Cadrage reçu — réf. R-AAAAMMJJ-
 
 | # | Étape | Dépôt | Qui écrit | Dépend de |
 |---|-------|-------|-----------|-----------|
-| 1 | Trancher D4 (option C recommandée) | — | Décision du mainteneur | — |
+| 1 | Trancher D4 : fait le 2026-12-09, option C | — | Décision du mainteneur | — |
 | 2 | Amender l'ADR-010 : stockage scellé, tâche neutre, plus de note brute, relève ; noter l'origine autorisée définitive (le domaine de l'outil, plus `bengogithub.github.io`) | Productivity | Prompt Claude IDE | 1 |
 | 3 | Bouton « Envoyer mon dossier » dans la version client : jeton, scellement Web Crypto, messages par code de réponse, repli sur l'enregistrement du fichier ; mention RGPD et durée D6 au moment de l'envoi | cadrage-client (`cadrage-client.html` seul) | Fil, après accord sur un plan de code | 1 ; tests contre un faux serveur possibles avant 4 |
 | 4 | Routes `GET /cadrage/token`, `POST /cadrage/submit`, `GET` et `DELETE /cadrage/inbox`, stockage des fichiers scellés, tâche neutre, CORS, honeypot, limitation par IP, purge | nextcloud-middleware | Prompt Claude dev (le dépôt se déploie à la fusion) | 2 |
