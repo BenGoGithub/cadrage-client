@@ -293,3 +293,29 @@ test('phone layout: no horizontal scroll, full-width contact field', async () =>
     assert.ok(contactWidth >= 250, `${mode}: contact field is ${contactWidth} px wide`);
   }
 });
+
+test('header texts and buttons reach a 4.5:1 contrast', async () => {
+  const page = await openSized('client', PHONE);
+  const low  = await page.evaluate(() => {
+    const rgb = c => c.match(/[\d.]+/g).map(Number);
+    const lum = ([r, g, b]) => [r, g, b]
+      .map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    // Blends a colour with alpha (and element opacity) over the solid header blue.
+    const over = (fg, alpha, bg) => fg.map((v, i) => v * alpha + bg[i] * (1 - alpha));
+    const header = rgb(getComputedStyle(document.querySelector('.app-header')).backgroundColor);
+    return [...document.querySelectorAll('.app-header p, .app-header button')]
+      .filter(el => el.textContent.trim())
+      .map(el => {
+        const s  = getComputedStyle(el);
+        const bgParts = rgb(s.backgroundColor);
+        const bg = over(bgParts.slice(0, 3), bgParts[3] ?? 1, header);
+        const fg = over(rgb(s.color).slice(0, 3), Number(s.opacity), bg);
+        const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+        return { text: el.textContent.trim(), ratio: (hi + 0.05) / (lo + 0.05) };
+      })
+      .filter(({ ratio }) => ratio < 4.5)
+      .map(({ text, ratio }) => `${text} (${ratio.toFixed(2)})`);
+  });
+  assert.deepEqual(low, []);
+});
