@@ -351,7 +351,14 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   .grid-2 { grid-template-columns: 1fr; }
   .app-header { padding: .75rem 1rem; }
   .app-header h1 { font-size: 1.05rem; }
-  main { padding: 0 1rem; }
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+  .toolbar button { padding: .5rem .4rem; font-size: .8rem; white-space: nowrap; }
+  .toolbar .btn-reset { justify-self: end; }
+  main { padding: 0 1rem; margin-top: 1rem; margin-bottom: 2rem; }
+  .card { padding: 1rem; }
+  .tip-card { padding: .75rem 1rem; }
+  .contact-row { flex-direction: column; }
+  .contact-row select { width: 100%; }
 }
 </style>
 </head>
