@@ -1706,16 +1706,20 @@ function downloadMarkdown(includeInternalNotes) {
 const FILE_FORMAT  = 'cadrage-client';
 const FILE_VERSION = 1;
 
-function downloadCaseFile() {
+/** The current answers in the versioned envelope (saved file and sealed submission). */
+function buildCaseFile() {
   flushSave();
-  const file = {
+  return {
     format:        FILE_FORMAT,
     schemaVersion: FILE_VERSION,
     mode:          MODE,
     exportedAt:    new Date().toISOString(),
     data:          collectData(),
   };
-  downloadFile(JSON.stringify(file, null, 2), 'json', 'application/json');
+}
+
+function downloadCaseFile() {
+  downloadFile(JSON.stringify(buildCaseFile(), null, 2), 'json', 'application/json');
 }
 
 const FILE_ERRORS = {
