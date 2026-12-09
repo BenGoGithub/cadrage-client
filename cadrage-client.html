@@ -1791,13 +1791,14 @@ function downloadFile(content, ext, mime) {
                      .toLowerCase()
                      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
                      .replace(/[^a-z0-9]+/g, '-')
-                     .replace(/^-|-$/g, '');
+                     .replace(/^-|-$/g, '') || 'client';
   const dateStr  = new Date().toISOString().slice(0, 10);
   const blob = new Blob([content], { type: `${mime};charset=utf-8` });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
   a.href = url; a.download = `cadrage-${slug}-${dateStr}.${ext}`; a.click();
-  URL.revokeObjectURL(url);
+  // Revoked later: some mobile browsers start the download after the click returns.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
