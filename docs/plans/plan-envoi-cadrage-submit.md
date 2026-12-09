@@ -14,7 +14,7 @@ Ce document est un plan seulement : nextcloud-middleware se déploie à la fusio
 
 1. Ce qui existe
 2. Point ouvert D4 : envoi direct contre « données client en local »
-3. Contrat proposé (option recommandée)
+3. Contrat proposé (option retenue)
 4. Étapes, par dépôt
 5. Points à vérifier
 6. Hors périmètre
