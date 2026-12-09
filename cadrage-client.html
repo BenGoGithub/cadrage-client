@@ -36,12 +36,7 @@ body {
 .app-header {
   background: var(--accent);
   color: #fff;
-  padding: 1.25rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
+  padding: 1rem 2rem;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -49,9 +44,17 @@ body {
 }
 .app-header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
 .app-header p  { font-size: .8rem; opacity: .75; margin-top: .15rem; }
+.header-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.header-panel { margin-top: .5rem; }
+.header-panel[hidden] { display: none; }
+.btn-toggle {
+  background: none; color: #fff; border: 1px solid rgba(255,255,255,.4);
+  padding: .3rem .75rem; font-size: .8rem; flex: none;
+}
+.btn-toggle:hover { background: rgba(255,255,255,.15); }
 
 /* ── Toolbar ── */
-.toolbar { display: flex; gap: .5rem; flex-wrap: wrap; }
+.toolbar { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
 
 /* ── Main ── */
 main {
@@ -302,6 +305,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 /* ── Print ── */
 @media print {
   .app-header .toolbar,
+  .btn-toggle,
   .tip-card,
   .btn-add,
   .btn-del,
@@ -309,6 +313,7 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
   .part-divider,
   .app-footer { display: none !important; }
 
+  .header-panel[hidden] { display: block !important; }
   .app-header { position: static; background: #fff; color: #000; box-shadow: none; border-bottom: 2px solid #000; padding: .75rem 1rem; }
   .app-header h1 { font-size: 1.1rem; color: #000; }
   .app-header p  { color: #555; }
@@ -341,7 +346,8 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 
 @media (max-width: 640px) {
   .grid-2 { grid-template-columns: 1fr; }
-  .app-header { padding: 1rem; flex-direction: column; align-items: flex-start; }
+  .app-header { padding: .75rem 1rem; }
+  .app-header h1 { font-size: 1.05rem; }
   main { padding: 0 1rem; }
 }
 </style>
@@ -353,12 +359,13 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 <!-- data-q="id": one question of the template; the script adds its example and "unknown" controls. -->
 
 <header class="app-header">
-  <div>
+  <div class="header-bar">
     <h1 data-text="title"></h1>
-    <p data-text="subtitle"></p>
-    <p class="last-saved" id="last_saved"></p>
+    <button id="btn_toggle_header" class="btn-toggle" type="button" aria-expanded="true" aria-controls="header_panel"></button>
   </div>
-  <div class="toolbar">
+  <div class="header-panel" id="header_panel">
+    <p data-text="subtitle"></p>
+    <div class="toolbar">
     <button id="btn_export_client" class="btn-secondary" data-only="internal">⬇ Export client</button>
     <button id="btn_export_full"   class="btn-primary"   data-only="internal">⬇ Export complet</button>
     <button id="btn_export"        class="btn-primary"   data-only="client">⬇ Télécharger mes réponses</button>
@@ -366,7 +373,9 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
     <button id="btn_open_file"     class="btn-secondary" data-text="openFile"></button>
     <input  id="open_file_input"   type="file" accept=".json,application/json" hidden>
     <button id="btn_reset"         class="btn-danger"    data-text="reset"></button>
+    </div>
   </div>
+  <p class="last-saved" id="last_saved"></p>
 </header>
 
 <main>
@@ -1853,10 +1862,26 @@ function makeDeleteBtn(onClick) {
   return btn;
 }
 
+// ── Header ─────────────────────────────────────────────────────────────────
+// Folding hides the subtitle and toolbar; the header always starts expanded.
+
+const HEADER_TOGGLE = { expanded: '▴ Réduire', folded: '▾ Menu' };
+
+function setHeaderExpanded(expanded) {
+  const toggle = field('btn_toggle_header');
+  toggle.setAttribute('aria-expanded', String(expanded));
+  toggle.textContent = expanded ? HEADER_TOGGLE.expanded : HEADER_TOGGLE.folded;
+  field('header_panel').hidden = !expanded;
+}
+
 // ── Init ───────────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
   applyMode();
+  setHeaderExpanded(true);
+  field('btn_toggle_header').addEventListener('click', e => {
+    setHeaderExpanded(e.currentTarget.getAttribute('aria-expanded') !== 'true');
+  });
 
   // Attach change listeners to fields
   simpleFields.forEach(id   => { field(id).addEventListener('input',  scheduleSave); });
