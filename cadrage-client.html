@@ -17,7 +17,7 @@
   --radius:        8px;
   --shadow:        0 1px 3px rgba(0,0,0,.08);
   --c-must:        #dc2626;
-  --c-should:      #d97706;
+  --c-should:      #b45309;
   --c-could:       #2563eb;
   --c-wont:        #6b7280;
 }
@@ -51,7 +51,7 @@ body {
   background: none; color: #fff; border: 1px solid rgba(255,255,255,.4);
   padding: .3rem .75rem; font-size: .8rem; flex: none;
 }
-.btn-toggle:hover { background: rgba(255,255,255,.15); }
+.btn-toggle:hover { background: var(--accent-dark); }
 
 /* ── Toolbar ── */
 .toolbar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
@@ -382,6 +382,9 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   .tip-card { padding: .75rem 1rem; }
   .contact-row { flex-direction: column; }
   .contact-row select { width: 100%; }
+  /* 16 px keeps Safari iOS from zooming in on each field. */
+  input[type="text"], input[type="date"], textarea, select,
+  td input[type="text"], td input[type="date"], td select, .q-tools .q-note { font-size: 16px; }
 }
 </style>
 </head>
@@ -437,11 +440,11 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     <div class="grid-2">
       <div class="field" data-q="client_name">
         <label for="client_name"></label>
-        <input type="text" id="client_name">
+        <input type="text" id="client_name" autocomplete="organization">
       </div>
       <div class="field" data-q="contact_name">
         <label for="contact_name"></label>
-        <input type="text" id="contact_name">
+        <input type="text" id="contact_name" autocomplete="name">
       </div>
       <div class="field" data-q="activity_sector">
         <label for="activity_sector"></label>
@@ -460,7 +463,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <select id="contact_type" aria-label="Type de contact" aria-describedby="contact_warning">
             <option value="">Type ?</option><option>E-mail</option><option>Téléphone</option><option>Autre</option>
           </select>
-          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen" aria-describedby="contact_warning">
+          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen" autocomplete="off" aria-describedby="contact_warning">
         </div>
         <p class="field-warning" id="contact_warning" role="status"></p>
         <p class="field-help">Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés 3 ans après notre dernier échange, puis supprimés.</p>
@@ -1443,10 +1446,17 @@ function clearForm() {
 // A contact type without value (or the reverse) is flagged under the field.
 // It never blocks a save: losing the case file costs more than a missing contact.
 
-/** Shows the warning of an incomplete contact; returns it ('' when complete or empty). */
+/** Autofill token of the contact value, by contact type. */
+const CONTACT_AUTOCOMPLETE = { 'E-mail': 'email', 'Téléphone': 'tel' };
+
+/**
+ * Shows the warning of an incomplete contact and sets the autofill of its value;
+ * returns the warning ('' when complete or empty).
+ */
 function checkContact() {
   const type  = val('contact_type');
   const value = val('contact_value');
+  field('contact_value').autocomplete = CONTACT_AUTOCOMPLETE[type] || 'off';
   const warning = type && !value ? M.contactWarnings[type]
                 : !type && value ? M.contactWarnings.noType
                 : '';
