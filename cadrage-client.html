@@ -921,9 +921,9 @@ const MODES = {
       title:    'Cadrage de votre projet',
       subtitle: 'Quelques minutes pour nous aider à bien comprendre votre besoin avant notre rendez-vous',
       reset:    '↺ Recommencer',
-      saveFile: '💾 Enregistrer mon dossier',
+      saveFile: '💾 Enregistrer',
       submit:   '📨 Envoyer mon dossier',
-      openFile: '📂 Ouvrir un dossier',
+      openFile: '📂 Reprendre un dossier',
       s1: '1. Vous',
       s2: "2. Comment ça se passe aujourd'hui ?",
       s2_help: 'Ces détails nous aident à bien cerner votre quotidien.',
@@ -1023,6 +1023,7 @@ const MODES = {
       consent: "Envoyer votre dossier à votre prestataire ?\n\nVos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont chiffrés sur votre appareil avant l'envoi, conservés 3 ans après notre dernier échange, puis supprimés.",
       again:   (ref, date) => `Vous avez déjà envoyé un dossier le ${date} (référence ${ref}).`,
       reload:  '↻ Recharger la page',
+      save:    '💾 Enregistrer mon dossier',
       messages: {
         sent:        ref => `Dossier envoyé. Votre référence : ${ref}. Conservez-la : elle permet de retrouver votre envoi.`,
         empty:       "Votre dossier est encore vide : répondez à quelques questions avant de l'envoyer.",
@@ -2137,7 +2138,7 @@ function showSubmitStatus(key, detail) {
     actions.appendChild(btn);
   };
   if (key === 'outdated') addAction(M.submit.reload, () => { flushSave(); location.reload(); });
-  if (SUBMIT_FALLBACK.includes(key)) addAction(M.text.saveFile, downloadCaseFile);
+  if (SUBMIT_FALLBACK.includes(key)) addAction(M.submit.save, downloadCaseFile);
 
   zone.dataset.status = key;
   zone.classList.toggle('is-ok', key === 'sent');
