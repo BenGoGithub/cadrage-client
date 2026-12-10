@@ -28,7 +28,7 @@ Ce document est un plan seulement : nextcloud-middleware se déploie à la fusio
 | Données privées | Productivity, ADR-018, amendement du 2026-12-07 ; `docs/claude-ai/projets-claude-ai.md` §5 et §6 | Données d'un client : classe Local au repos, traitée et écrite ; coffre `~/Coffres/Freelance/Clients/<code client>/`. Un serveur ne compte comme Local que pour une donnée chiffrée qu'il ne peut pas lire (ADR-018, D1). |
 | Instantané des tâches | Productivity, ADR-013 ; ADR-018 registre n° 4 | Les titres des tâches ouvertes sont publiés chaque jour dans un dépôt GitHub privé (hors UE). |
 | Écritures Nextcloud | Productivity, ADR-018 D4 | Tout nouvel acteur automatisé écrit à travers le middleware, avec un jeton et un périmètre propres. Effet cliquet (D3) : un nouveau flux ne va pas vers une classe plus permissive que sa cible sans décision datée. |
-| Conservation | Plan global, D6 | 3 ans après le dernier contact, en local, hors dépôt. |
+| Conservation | `docs/decisions/ADR-003-conservation-des-donnees-client.md` (plan global, D6) | 3 ans après le dernier contact, en local, hors dépôt. |
 
 ## 2. Point ouvert D4 : envoi direct contre « données client en local »
 
@@ -112,7 +112,7 @@ Une seule écriture : la tâche de triage « Cadrage reçu — réf. R-AAAAMMJJ-
 ### Relève
 
 - Deux routes réservées au poste, avec un jeton propre (ADR-018 D4) : `GET /cadrage/inbox` (liste et fichiers scellés) et `DELETE /cadrage/inbox/{ref}` (accusé de relève).
-- Durée maximale sur le serveur sans relève : à fixer (proposition : 30 jours, puis effacement et alerte), pour que le serveur ne devienne pas un lieu de conservation.
+- Durée maximale sur le serveur sans relève : 30 jours, puis effacement et alerte (`docs/decisions/ADR-004-envoi-du-dossier-client.md`).
 
 ## 4. Étapes, par dépôt
 

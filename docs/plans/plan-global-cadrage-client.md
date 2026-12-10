@@ -23,17 +23,19 @@ Offre o2switch Cloud souscrite pour 3 ans, Nextcloud lié. Elle couvre l'héberg
 
 nextcloud-middleware n'est pas sur o2switch : il tourne sur un VPS Scaleway, machine en région Berlin (Allemagne), hôte `middleware-prod` (Productivity, ADR-018, contexte ; registre des accès `docs/acces/index.md`).
 
-## 3. Décisions à prendre avant de démarrer
+## 3. Décisions de départ
 
-| # | Question | Recommandation | Pourquoi |
-|---|----------|----------------|----------|
-| D1 | Liste de référence | project-operating-system | Déjà prévue par TASK_ROUTING §3/§5 et le YAML ; Soutenance reste pour le dossier CDA |
-| D2 | Tâche à double usage (outil + CDA) | Liste project-operating-system, mention « CDA » dans la description | Le résultat est l'outil ; la soutenance le réutilise |
-| D3 | Où publier l'outil | Sous-domaine du futur domaine (ex. cadrage.domaine.fr) sur l'offre o2switch Cloud, déployé depuis main. Dépôt passé en privé après le déploiement vérifié ; GitHub Pages s'arrête alors | Domaine pro, hébergement en France, à côté du Nextcloud. Un push sur actualisation (staging) ne doit jamais être public |
-| D4 | POST /cadrage/submit (ADR-010, sur nextcloud-middleware) | Garder, mais après GT3 : le schéma JSON de l'outil devient le contrat de l'endpoint | L'outil reste « zéro backend » (l'endpoint vit dans le middleware). Un seul format pour le fichier et l'envoi ; en attendant, le client envoie son fichier JSON. Tranchée le 2026-12-09 : envoi par boîte aux lettres scellée (option C), l'envoi du fichier JSON restant le mode d'attente et le repli (option B) ; détail dans `docs/plans/plan-envoi-cadrage-submit.md` |
-| D5 | Où consigner les décisions de l'outil | docs/decisions/ dans cadrage-client | Les décisions vivent avec le code ; Productivity garde le routage |
-| D6 | Conservation des données client | Tranchée le 2026-12-08 : cadrages (fichiers JSON et exports) et moyen de contact conservés en local, hors dépôt, 3 ans après le dernier contact avec le client, puis supprimés | Repère : référentiel CNIL « gestion des activités commerciales », §7 (prospects : 3 ans après la collecte ou le dernier contact), pas un avis juridique. Durée annoncée au client sous le champ « moyen de contact » (RGPD art. 13.2.a). Rien n'est conservé hors du poste. |
-| D7 | CLI-01 et CADR-AGENT | CLI-01 : suivi hors de ce dépôt. CADR-AGENT : grande tâche future de cadrage-client (v3) | Aujourd'hui aucun des deux n'est suivi dans Nextcloud |
+Le détail de chaque décision vit à l'endroit indiqué.
+
+| # | Question | Décision |
+|---|----------|----------|
+| D1 | Liste de référence | CLAUDE.md, « Workflow Tâches » (TASK_ROUTING §3 et §5 du dépôt Productivity) |
+| D2 | Tâche à double usage (outil + CDA) | CLAUDE.md, « Workflow Tâches » |
+| D3 | Où publier l'outil | `docs/decisions/ADR-002-publication-de-l-outil.md` |
+| D4 | POST /cadrage/submit (ADR-010, sur nextcloud-middleware) | `docs/decisions/ADR-004-envoi-du-dossier-client.md` |
+| D5 | Où consigner les décisions de l'outil | `docs/decisions/ADR-001-registre-des-decisions.md` |
+| D6 | Conservation des données client | `docs/decisions/ADR-003-conservation-des-donnees-client.md` |
+| D7 | CLI-01 et CADR-AGENT | Proposée, non finalisée : CLI-01 suivi hors de ce dépôt (où, à préciser) ; CADR-AGENT grande tâche future de cadrage-client (v3). Aujourd'hui aucun des deux n'est suivi dans Nextcloud. |
 
 ## 4. Grandes tâches (5)
 

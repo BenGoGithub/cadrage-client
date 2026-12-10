@@ -6,17 +6,21 @@ Une entrée par décision significative : difficile à défaire, qui touche d'au
 
 | ID | Titre | Statut | Date |
 |----|-------|--------|------|
-| — | — | — | — |
+| [ADR-001](ADR-001-registre-des-decisions.md) | Les décisions de l'outil sont consignées dans docs/decisions/ | acceptée | 2026-12-07 |
+| [ADR-002](ADR-002-publication-de-l-outil.md) | Publication sur un sous-domaine o2switch depuis main, puis dépôt privé | acceptée | 2026-12-07 |
+| [ADR-003](ADR-003-conservation-des-donnees-client.md) | Conservation locale des données client, 3 ans après le dernier contact | acceptée | 2026-12-08 |
+| [ADR-004](ADR-004-envoi-du-dossier-client.md) | Envoi du dossier client scellé, fichier JSON en repli | acceptée | 2026-12-09 |
 
 ## Modèle d'entrée
 
-Copier ce bloc dans un fichier `D-nnn-titre-court.md`.
+Un brouillon s'appelle `ADR-0XX-titre-court.md`. Il prend son numéro (ADR-001, ADR-002…) à la finalisation, dans l'ordre de finalisation ; aucun numéro n'est réservé. Copier ce bloc :
 
 ```markdown
-# D-nnn : [titre en une ligne]
+# ADR-nnn : [titre en une ligne]
 
 - **Date :** AAAA-MM-JJ
-- **Statut :** proposée / acceptée / remplacée par D-nnn
+- **Statut :** proposée / acceptée / remplacée par ADR-nnn
+- **Origine :** (facultatif) d'où vient la question, ex. plan global D3
 - **Contexte :** quelle situation impose un choix
 - **Options envisagées :** option A, option B
 - **Décision :** ce qui est retenu
