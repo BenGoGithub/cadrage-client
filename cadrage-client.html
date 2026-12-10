@@ -176,7 +176,7 @@ html { scroll-padding-top: var(--header-offset, 0px); }
 .legend-wont   { color: var(--c-wont);   font-weight: 700; }
 
 /* ── Tables ── */
-.table-wrapper { overflow-x: auto; }
+.table-wrapper { overflow-x: auto; position: relative; }
 table { width: 100%; border-collapse: collapse; font-size: .875rem; }
 th {
   text-align: left;
@@ -290,9 +290,11 @@ button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit
 .q-tools .q-note { flex: 1 1 220px; width: auto; font-size: .8rem; padding: .3rem .5rem; }
 .btn-example {
   background: none; color: var(--accent); border: 1px solid var(--border);
-  padding: .15rem .55rem; font-size: .75rem;
+  padding: .15rem .55rem; font-size: .75rem; min-height: 24px;
 }
 .btn-example:hover { background: var(--accent-light); }
+/* Text for screen readers only (e.g. header of the delete column). */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .field.is-unknown > input,
 .field.is-unknown > textarea,
 .field.is-unknown .table-wrapper { border-color: var(--c-should); background: #fffbeb; }
@@ -382,6 +384,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   .tip-card { padding: .75rem 1rem; }
   .contact-row { flex-direction: column; }
   .contact-row select { width: 100%; }
+  .btn-example { min-height: 44px; }
   /* 16 px keeps Safari iOS from zooming in on each field. */
   input[type="text"], input[type="date"], textarea, select,
   td input[type="text"], td input[type="date"], td select, .q-tools .q-note { font-size: 16px; }
@@ -414,7 +417,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     </div>
     <p class="toolbar-help" data-only="client">Enregistrez votre dossier pour nous l'envoyer, ou pour le reprendre plus tard sur cet appareil ou un autre.</p>
   </div>
-  <p class="last-saved" id="last_saved"></p>
+  <p class="last-saved" id="last_saved" aria-live="polite"></p>
 </header>
 
 <main>
@@ -562,7 +565,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             <th data-only="internal">Pourquoi</th>
             <th data-only="internal" style="width:150px">Source</th>
             <th data-only="internal">Précision</th>
-            <th style="width:36px"></th>
+            <th style="width:36px"><span class="sr-only">Supprimer</span></th>
           </tr>
         </thead>
         <tbody id="moscow_tbody"></tbody>
@@ -682,7 +685,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             <th>Contenu livré</th>
             <th style="width:135px">Échéance</th>
             <th style="width:58px" class="td-center">Validé</th>
-            <th style="width:36px"></th>
+            <th style="width:36px"><span class="sr-only">Supprimer</span></th>
           </tr>
         </thead>
         <tbody id="jalons_tbody"></tbody>
@@ -748,7 +751,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             <th>Raison</th>
             <th>Source</th>
             <th>À revoir si</th>
-            <th style="width:36px"></th>
+            <th style="width:36px"><span class="sr-only">Supprimer</span></th>
           </tr>
         </thead>
         <tbody id="decisions_tbody"></tbody>
@@ -1178,6 +1181,7 @@ function decorateQuestion(box) {
   const input  = field(id);
   const tools  = document.createElement('div');
   tools.className = 'q-tools';
+  const question = document.querySelector(`label[for="${id}"], [data-label="${id}"]`)?.textContent.trim();
 
   if (input && EXAMPLES[id]) {
     input.placeholder = `Ex : ${EXAMPLES[id]}`;
@@ -1185,6 +1189,7 @@ function decorateQuestion(box) {
     btn.type = 'button';
     btn.className = 'btn-example';
     btn.textContent = "Reprendre l'exemple";
+    if (question) btn.setAttribute('aria-label', `Reprendre l'exemple : ${question}`);
     btn.addEventListener('click', () => copyExample(id));
     tools.appendChild(btn);
   }
@@ -1199,8 +1204,7 @@ function decorateQuestion(box) {
 
   const note = makeInput('text', '', M.notePlaceholder);
   note.className = 'q-note';
-  const question = document.querySelector(`label[for="${id}"], [data-label="${id}"]`);
-  if (question) note.setAttribute('aria-label', `Précision sur : ${question.textContent.trim()}`);
+  if (question) note.setAttribute('aria-label', `Précision sur : ${question}`);
   note.hidden = true;
 
   chk.addEventListener('change', () => { syncUnknown(box); refreshUnknowns(); scheduleSave(); });
@@ -1366,11 +1370,14 @@ function persistState() {
   }
 }
 
+/** Shows the last save time; the text only changes once a minute, so screen readers announce it that often at most. */
 function showLastSaved(iso) {
   const el = field('last_saved');
-  if (!iso) { el.textContent = 'Pas encore de sauvegarde'; return; }
-  const d = new Date(iso);
-  el.textContent = `Dernière sauvegarde : ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  const d  = iso && new Date(iso);
+  const text = iso
+    ? `Dernière sauvegarde : ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+    : 'Pas encore de sauvegarde';
+  if (el.textContent !== text) el.textContent = text;
 }
 
 /** Maps data saved before template version 2 onto the new fields. */
