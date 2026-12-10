@@ -9,7 +9,7 @@ Zéro dépendance — chaque page est un fichier HTML autonome à ouvrir ou héb
 
 ## Stack
 
-HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN · Tests : Node.js (`node:test`) + Playwright, en dépendance de développement seulement
+HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN · Tests : Node.js (`node:test`) + Playwright + axe-core, en dépendance de développement seulement
 
 ## Fonctionnalités
 
@@ -29,6 +29,7 @@ HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN · Tes
 - **Export complet** : export client + notes de décision internes
 - **Version client** : formulaire allégé à envoyer au client, avec conseil de dictée vocale
 - **Impression / PDF** : `Ctrl+P` → rendu propre, boutons masqués
+- **Accessibilité** (version client) : audit axe et parcours clavier passés, sur téléphone et à 320 px de large (règles WCAG 2.2 A et AA vérifiées par axe-core, plus des contrôles ciblés : noms des champs, focus visible et jamais caché sous l'en-tête, champs à 16 px). Ce n'est pas une déclaration de conformité : axe ne couvre qu'une partie des critères, et la page n'a pas été essayée avec un lecteur d'écran réel (audit : `docs/audits/2026-12-09-accessibilite-confidentialite-version-client.md`)
 
 ## Comment ça marche
 
@@ -60,7 +61,7 @@ Les données sont persistées localement entre les sessions.
 
 ### Tests
 
-Tests de bout en bout de la page dans Chromium sans interface : aller-retour du dossier JSON (interne et client), fichiers refusés, export Markdown, nom de fichier, reprise des anciennes sauvegardes, scellement du dossier (rouvert en Node avec une clé de test) et envoi contre un faux serveur (aucune requête ne sort du poste). Données fictives uniquement. Prérequis : Node.js 20 ou plus.
+Tests de bout en bout de la page dans Chromium sans interface : aller-retour du dossier JSON (interne et client), fichiers refusés, export Markdown, nom de fichier, reprise des anciennes sauvegardes, scellement du dossier (rouvert en Node avec une clé de test) envoi contre un faux serveur (aucune requête ne sort du poste) et accessibilité de la version client (axe-core et contrôles ciblés). Données fictives uniquement. Prérequis : Node.js 20 ou plus.
 
 ```bash
 npm install
@@ -90,7 +91,7 @@ Aucune configuration serveur requise : les pages sont statiques.
 | `cadrage-projet-client.md` | Canevas source — spec des 9 sections (version 2) |
 | `docs/schema-cadrage-v1.md` | Format du dossier JSON (version 1) |
 | `tests/` | Tests de bout en bout (`npm test`) ; `tests/fixtures/sealed-v1.json` : exemple figé d'enveloppe scellée, avec une clé de test qui ne protège rien |
-| `package.json` | Script de test et dépendance de développement (Playwright) ; rien n'est chargé par la page |
+| `package.json` | Script de test et dépendances de développement (Playwright, axe-core) ; rien n'est chargé par la page |
 | `docs/plans/` | Plans d'évolution de l'outil |
 | `docs/decisions/` | Décisions propres à l'outil |
 

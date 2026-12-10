@@ -219,7 +219,8 @@ test('header starts expanded again after a reload', async () => {
   assert.equal(await page.getAttribute('#btn_toggle_header', 'aria-expanded'), 'true');
 });
 
-const toolbarLabels = page => page.$$eval('.toolbar button', buttons => buttons.map(b => b.textContent.trim()));
+/** Labels of the visible toolbar buttons (the send button stays hidden until configured). */
+const toolbarLabels = page => page.$$eval('.toolbar button:not([hidden])', buttons => buttons.map(b => b.textContent.trim()));
 
 test('client toolbar: short labels, main action first, reset last', async () => {
   const page = await openSized('client', PHONE);

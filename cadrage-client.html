@@ -17,7 +17,7 @@
   --radius:        8px;
   --shadow:        0 1px 3px rgba(0,0,0,.08);
   --c-must:        #dc2626;
-  --c-should:      #d97706;
+  --c-should:      #b45309;
   --c-could:       #2563eb;
   --c-wont:        #6b7280;
 }
@@ -51,7 +51,7 @@ body {
   background: none; color: #fff; border: 1px solid rgba(255,255,255,.4);
   padding: .3rem .75rem; font-size: .8rem; flex: none;
 }
-.btn-toggle:hover { background: rgba(255,255,255,.15); }
+.btn-toggle:hover { background: var(--accent-dark); }
 
 /* ── Toolbar ── */
 .toolbar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
@@ -133,7 +133,9 @@ main {
 .grid-1 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 
 .field { display: flex; flex-direction: column; gap: .3rem; }
-.field label { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.field label, .field legend { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.field legend { padding: 0; margin-bottom: .3rem; }
 
 input[type="text"],
 input[type="date"],
@@ -150,11 +152,16 @@ select {
   transition: border-color .15s, box-shadow .15s;
 }
 input:focus, textarea:focus, select:focus {
-  outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(37,99,235,.1);
 }
 textarea { resize: vertical; min-height: 72px; }
+
+/* Keyboard focus: always visible, white on the blue header. */
+:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.app-header :focus-visible { outline-color: #fff; }
+/* Focus never hides under the sticky header (offset set from its height by the script). */
+html { scroll-padding-top: var(--header-offset, 0px); }
 
 /* ── MoSCoW legend ── */
 .moscow-legend {
@@ -375,6 +382,9 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   .tip-card { padding: .75rem 1rem; }
   .contact-row { flex-direction: column; }
   .contact-row select { width: 100%; }
+  /* 16 px keeps Safari iOS from zooming in on each field. */
+  input[type="text"], input[type="date"], textarea, select,
+  td input[type="text"], td input[type="date"], td select, .q-tools .q-note { font-size: 16px; }
 }
 </style>
 </head>
@@ -430,11 +440,11 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     <div class="grid-2">
       <div class="field" data-q="client_name">
         <label for="client_name"></label>
-        <input type="text" id="client_name">
+        <input type="text" id="client_name" autocomplete="organization">
       </div>
       <div class="field" data-q="contact_name">
         <label for="contact_name"></label>
-        <input type="text" id="contact_name">
+        <input type="text" id="contact_name" autocomplete="name">
       </div>
       <div class="field" data-q="activity_sector">
         <label for="activity_sector"></label>
@@ -453,7 +463,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <select id="contact_type" aria-label="Type de contact" aria-describedby="contact_warning">
             <option value="">Type ?</option><option>E-mail</option><option>Téléphone</option><option>Autre</option>
           </select>
-          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen" aria-describedby="contact_warning">
+          <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen" autocomplete="off" aria-describedby="contact_warning">
         </div>
         <p class="field-warning" id="contact_warning" role="status"></p>
         <p class="field-help">Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés 3 ans après notre dernier échange, puis supprimés.</p>
@@ -567,8 +577,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     <h2 data-text="s6"></h2>
     <p class="section-help" data-text="s6_help"></p>
 
-    <div class="field" data-q="budget">
-      <label data-label="budget"></label>
+    <fieldset class="field" data-q="budget">
+      <legend data-label="budget"></legend>
       <p class="field-help" data-text="budget_help"></p>
       <div class="table-wrapper">
         <table>
@@ -578,22 +588,22 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <tbody>
             <tr>
               <td>Mise en place (une fois)</td>
-              <td><input type="text" id="budget_setup_min" placeholder="Ex : 600 €"></td>
-              <td><input type="text" id="budget_setup_max" placeholder="Ex : 900 €"></td>
-              <td><select id="budget_setup_tax"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
+              <td><input type="text" id="budget_setup_min" aria-label="Mise en place, minimum" placeholder="Ex : 600 €"></td>
+              <td><input type="text" id="budget_setup_max" aria-label="Mise en place, maximum" placeholder="Ex : 900 €"></td>
+              <td><select id="budget_setup_tax" aria-label="Mise en place : HT ou TTC"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
             </tr>
             <tr>
               <td>Récurrent
-                <select id="budget_recurring_period"><option value="">période ?</option><option>par mois</option><option>par an</option></select>
+                <select id="budget_recurring_period" aria-label="Récurrent : période"><option value="">période ?</option><option>par mois</option><option>par an</option></select>
               </td>
-              <td><input type="text" id="budget_recurring_min" placeholder="Ex : 15 €"></td>
-              <td><input type="text" id="budget_recurring_max" placeholder="Ex : 30 €"></td>
-              <td><select id="budget_recurring_tax"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
+              <td><input type="text" id="budget_recurring_min" aria-label="Récurrent, minimum" placeholder="Ex : 15 €"></td>
+              <td><input type="text" id="budget_recurring_max" aria-label="Récurrent, maximum" placeholder="Ex : 30 €"></td>
+              <td><select id="budget_recurring_tax" aria-label="Récurrent : HT ou TTC"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </fieldset>
     <div class="grid-2" style="margin-top:1rem">
       <div class="field" data-q="budget_notes">
         <label for="budget_notes"></label>
@@ -921,9 +931,9 @@ const MODES = {
       title:    'Cadrage de votre projet',
       subtitle: 'Quelques minutes pour nous aider à bien comprendre votre besoin avant notre rendez-vous',
       reset:    '↺ Recommencer',
-      saveFile: '💾 Enregistrer mon dossier',
+      saveFile: '💾 Enregistrer',
       submit:   '📨 Envoyer mon dossier',
-      openFile: '📂 Ouvrir un dossier',
+      openFile: '📂 Reprendre un dossier',
       s1: '1. Vous',
       s2: "2. Comment ça se passe aujourd'hui ?",
       s2_help: 'Ces détails nous aident à bien cerner votre quotidien.',
@@ -1023,6 +1033,7 @@ const MODES = {
       consent: "Envoyer votre dossier à votre prestataire ?\n\nVos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont chiffrés sur votre appareil avant l'envoi, conservés 3 ans après notre dernier échange, puis supprimés.",
       again:   (ref, date) => `Vous avez déjà envoyé un dossier le ${date} (référence ${ref}).`,
       reload:  '↻ Recharger la page',
+      save:    '💾 Enregistrer mon dossier',
       messages: {
         sent:        ref => `Dossier envoyé. Votre référence : ${ref}. Conservez-la : elle permet de retrouver votre envoi.`,
         empty:       "Votre dossier est encore vide : répondez à quelques questions avant de l'envoyer.",
@@ -1188,6 +1199,8 @@ function decorateQuestion(box) {
 
   const note = makeInput('text', '', M.notePlaceholder);
   note.className = 'q-note';
+  const question = document.querySelector(`label[for="${id}"], [data-label="${id}"]`);
+  if (question) note.setAttribute('aria-label', `Précision sur : ${question.textContent.trim()}`);
   note.hidden = true;
 
   chk.addEventListener('change', () => { syncUnknown(box); refreshUnknowns(); scheduleSave(); });
@@ -1433,10 +1446,17 @@ function clearForm() {
 // A contact type without value (or the reverse) is flagged under the field.
 // It never blocks a save: losing the case file costs more than a missing contact.
 
-/** Shows the warning of an incomplete contact; returns it ('' when complete or empty). */
+/** Autofill token of the contact value, by contact type. */
+const CONTACT_AUTOCOMPLETE = { 'E-mail': 'email', 'Téléphone': 'tel' };
+
+/**
+ * Shows the warning of an incomplete contact and sets the autofill of its value;
+ * returns the warning ('' when complete or empty).
+ */
 function checkContact() {
   const type  = val('contact_type');
   const value = val('contact_value');
+  field('contact_value').autocomplete = CONTACT_AUTOCOMPLETE[type] || 'off';
   const warning = type && !value ? M.contactWarnings[type]
                 : !type && value ? M.contactWarnings.noType
                 : '';
@@ -1488,7 +1508,19 @@ function appendMoscowRow(row = {}) {
 
   tr.append(...cells, tdDel);
   applyPriorityStyle(tr.querySelector('.moscow-priority'));
+  nameNeedControls(tr);
+  tr.querySelector('.moscow-feature').addEventListener('input', () => nameNeedControls(tr));
   field('moscow_tbody').appendChild(tr);
+}
+
+/** Names the controls of a need row after its text, for screen readers and voice control. */
+function nameNeedControls(tr) {
+  const need  = tr.querySelector('.moscow-feature').value.trim();
+  const named = base => need ? `${base} : ${need}` : base;
+  tr.querySelector('.moscow-feature').setAttribute('aria-label', 'Besoin');
+  tr.querySelector('.moscow-type').setAttribute('aria-label', named('Type du besoin'));
+  tr.querySelector('.moscow-priority').setAttribute('aria-label', named('Importance du besoin'));
+  tr.querySelector('.btn-del').setAttribute('aria-label', need ? `Supprimer le besoin : ${need}` : 'Supprimer ce besoin');
 }
 
 function readMoscowRows() {
@@ -1543,11 +1575,12 @@ function buildAfterTable() {
     const tdLabel = makeTd();
     tdLabel.textContent = t.label;
     tr.appendChild(tdLabel);
-    AFTER_PARTIES.forEach(party => {
+    AFTER_PARTIES.forEach((party, i) => {
       const td  = makeTd('td-center');
       const chk = document.createElement('input');
       chk.type = 'checkbox';
       chk.dataset.party = party;
+      chk.setAttribute('aria-label', `${t.label} : ${M.afterColumns[i + 1]}`);
       chk.addEventListener('change', () => { if (party === 'unknown') refreshUnknowns(); scheduleSave(); });
       td.appendChild(chk);
       tr.appendChild(td);
@@ -2137,7 +2170,7 @@ function showSubmitStatus(key, detail) {
     actions.appendChild(btn);
   };
   if (key === 'outdated') addAction(M.submit.reload, () => { flushSave(); location.reload(); });
-  if (SUBMIT_FALLBACK.includes(key)) addAction(M.text.saveFile, downloadCaseFile);
+  if (SUBMIT_FALLBACK.includes(key)) addAction(M.submit.save, downloadCaseFile);
 
   zone.dataset.status = key;
   zone.classList.toggle('is-ok', key === 'sent');
@@ -2194,6 +2227,7 @@ function makeSelect(options, selected, labelOf) {
 function makeDeleteBtn(onClick) {
   const btn = document.createElement('button');
   btn.textContent = '×'; btn.className = 'btn-del'; btn.title = 'Supprimer';
+  btn.setAttribute('aria-label', 'Supprimer la ligne');
   btn.addEventListener('click', onClick);
   return btn;
 }
@@ -2210,11 +2244,20 @@ function setHeaderExpanded(expanded) {
   field('header_panel').hidden = !expanded;
 }
 
+/** Keeps the scroll offset equal to the header height (expanded, folded, rotated screen). */
+function trackHeaderHeight() {
+  const header = document.querySelector('.app-header');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--header-offset', `${header.offsetHeight + 8}px`);
+  }).observe(header);
+}
+
 // ── Init ───────────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
   applyMode();
   setHeaderExpanded(true);
+  trackHeaderHeight();
   field('contact_type').addEventListener('change', checkContact);
   field('contact_value').addEventListener('blur', checkContact);
   field('contact_value').addEventListener('input', () => {
