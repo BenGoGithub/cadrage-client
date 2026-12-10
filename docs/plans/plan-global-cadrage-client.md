@@ -35,7 +35,7 @@ Le détail de chaque décision vit à l'endroit indiqué.
 | D4 | POST /cadrage/submit (ADR-010, sur nextcloud-middleware) | `docs/decisions/ADR-004-envoi-du-dossier-client.md` |
 | D5 | Où consigner les décisions de l'outil | `docs/decisions/ADR-001-registre-des-decisions.md` |
 | D6 | Conservation des données client | `docs/decisions/ADR-003-conservation-des-donnees-client.md` |
-| D7 | CLI-01 et CADR-AGENT | Proposée, non finalisée : CLI-01 suivi hors de ce dépôt (où, à préciser) ; CADR-AGENT grande tâche future de cadrage-client (v3). Aujourd'hui aucun des deux n'est suivi dans Nextcloud. |
+| D7 | CLI-01 et CADR-AGENT | `docs/decisions/ADR-005-perimetre-cli-01-cadr-agent.md` |
 
 ## 4. Grandes tâches (5)
 

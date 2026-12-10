@@ -10,6 +10,7 @@ Une entrée par décision significative : difficile à défaire, qui touche d'au
 | [ADR-002](ADR-002-publication-de-l-outil.md) | Publication sur un sous-domaine o2switch depuis main, puis dépôt privé | acceptée | 2026-12-07 |
 | [ADR-003](ADR-003-conservation-des-donnees-client.md) | Conservation locale des données client, 3 ans après le dernier contact | acceptée | 2026-12-08 |
 | [ADR-004](ADR-004-envoi-du-dossier-client.md) | Envoi du dossier client scellé, fichier JSON en repli | acceptée | 2026-12-09 |
+| [ADR-005](ADR-005-perimetre-cli-01-cadr-agent.md) | CLI-01 suivi hors du dépôt ; CADR-AGENT en v3 de l'outil | acceptée | 2026-12-10 |
 
 ## Modèle d'entrée
 
