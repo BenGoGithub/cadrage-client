@@ -133,7 +133,9 @@ main {
 .grid-1 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 
 .field { display: flex; flex-direction: column; gap: .3rem; }
-.field label { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.field label, .field legend { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.field legend { padding: 0; margin-bottom: .3rem; }
 
 input[type="text"],
 input[type="date"],
@@ -567,8 +569,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     <h2 data-text="s6"></h2>
     <p class="section-help" data-text="s6_help"></p>
 
-    <div class="field" data-q="budget">
-      <label data-label="budget"></label>
+    <fieldset class="field" data-q="budget">
+      <legend data-label="budget"></legend>
       <p class="field-help" data-text="budget_help"></p>
       <div class="table-wrapper">
         <table>
@@ -578,22 +580,22 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <tbody>
             <tr>
               <td>Mise en place (une fois)</td>
-              <td><input type="text" id="budget_setup_min" placeholder="Ex : 600 €"></td>
-              <td><input type="text" id="budget_setup_max" placeholder="Ex : 900 €"></td>
-              <td><select id="budget_setup_tax"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
+              <td><input type="text" id="budget_setup_min" aria-label="Mise en place, minimum" placeholder="Ex : 600 €"></td>
+              <td><input type="text" id="budget_setup_max" aria-label="Mise en place, maximum" placeholder="Ex : 900 €"></td>
+              <td><select id="budget_setup_tax" aria-label="Mise en place : HT ou TTC"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
             </tr>
             <tr>
               <td>Récurrent
-                <select id="budget_recurring_period"><option value="">période ?</option><option>par mois</option><option>par an</option></select>
+                <select id="budget_recurring_period" aria-label="Récurrent : période"><option value="">période ?</option><option>par mois</option><option>par an</option></select>
               </td>
-              <td><input type="text" id="budget_recurring_min" placeholder="Ex : 15 €"></td>
-              <td><input type="text" id="budget_recurring_max" placeholder="Ex : 30 €"></td>
-              <td><select id="budget_recurring_tax"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
+              <td><input type="text" id="budget_recurring_min" aria-label="Récurrent, minimum" placeholder="Ex : 15 €"></td>
+              <td><input type="text" id="budget_recurring_max" aria-label="Récurrent, maximum" placeholder="Ex : 30 €"></td>
+              <td><select id="budget_recurring_tax" aria-label="Récurrent : HT ou TTC"><option value="">—</option><option>HT</option><option>TTC</option></select></td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </fieldset>
     <div class="grid-2" style="margin-top:1rem">
       <div class="field" data-q="budget_notes">
         <label for="budget_notes"></label>
@@ -1189,6 +1191,8 @@ function decorateQuestion(box) {
 
   const note = makeInput('text', '', M.notePlaceholder);
   note.className = 'q-note';
+  const question = document.querySelector(`label[for="${id}"], [data-label="${id}"]`);
+  if (question) note.setAttribute('aria-label', `Précision sur : ${question.textContent.trim()}`);
   note.hidden = true;
 
   chk.addEventListener('change', () => { syncUnknown(box); refreshUnknowns(); scheduleSave(); });
@@ -1489,7 +1493,19 @@ function appendMoscowRow(row = {}) {
 
   tr.append(...cells, tdDel);
   applyPriorityStyle(tr.querySelector('.moscow-priority'));
+  nameNeedControls(tr);
+  tr.querySelector('.moscow-feature').addEventListener('input', () => nameNeedControls(tr));
   field('moscow_tbody').appendChild(tr);
+}
+
+/** Names the controls of a need row after its text, for screen readers and voice control. */
+function nameNeedControls(tr) {
+  const need  = tr.querySelector('.moscow-feature').value.trim();
+  const named = base => need ? `${base} : ${need}` : base;
+  tr.querySelector('.moscow-feature').setAttribute('aria-label', 'Besoin');
+  tr.querySelector('.moscow-type').setAttribute('aria-label', named('Type du besoin'));
+  tr.querySelector('.moscow-priority').setAttribute('aria-label', named('Importance du besoin'));
+  tr.querySelector('.btn-del').setAttribute('aria-label', need ? `Supprimer le besoin : ${need}` : 'Supprimer ce besoin');
 }
 
 function readMoscowRows() {
@@ -1544,11 +1560,12 @@ function buildAfterTable() {
     const tdLabel = makeTd();
     tdLabel.textContent = t.label;
     tr.appendChild(tdLabel);
-    AFTER_PARTIES.forEach(party => {
+    AFTER_PARTIES.forEach((party, i) => {
       const td  = makeTd('td-center');
       const chk = document.createElement('input');
       chk.type = 'checkbox';
       chk.dataset.party = party;
+      chk.setAttribute('aria-label', `${t.label} : ${M.afterColumns[i + 1]}`);
       chk.addEventListener('change', () => { if (party === 'unknown') refreshUnknowns(); scheduleSave(); });
       td.appendChild(chk);
       tr.appendChild(td);
@@ -2195,6 +2212,7 @@ function makeSelect(options, selected, labelOf) {
 function makeDeleteBtn(onClick) {
   const btn = document.createElement('button');
   btn.textContent = '×'; btn.className = 'btn-del'; btn.title = 'Supprimer';
+  btn.setAttribute('aria-label', 'Supprimer la ligne');
   btn.addEventListener('click', onClick);
   return btn;
 }
