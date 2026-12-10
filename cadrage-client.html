@@ -152,11 +152,16 @@ select {
   transition: border-color .15s, box-shadow .15s;
 }
 input:focus, textarea:focus, select:focus {
-  outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(37,99,235,.1);
 }
 textarea { resize: vertical; min-height: 72px; }
+
+/* Keyboard focus: always visible, white on the blue header. */
+:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.app-header :focus-visible { outline-color: #fff; }
+/* Focus never hides under the sticky header (offset set from its height by the script). */
+html { scroll-padding-top: var(--header-offset, 0px); }
 
 /* ── MoSCoW legend ── */
 .moscow-legend {
@@ -2229,11 +2234,20 @@ function setHeaderExpanded(expanded) {
   field('header_panel').hidden = !expanded;
 }
 
+/** Keeps the scroll offset equal to the header height (expanded, folded, rotated screen). */
+function trackHeaderHeight() {
+  const header = document.querySelector('.app-header');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--header-offset', `${header.offsetHeight + 8}px`);
+  }).observe(header);
+}
+
 // ── Init ───────────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
   applyMode();
   setHeaderExpanded(true);
+  trackHeaderHeight();
   field('contact_type').addEventListener('change', checkContact);
   field('contact_value').addEventListener('blur', checkContact);
   field('contact_value').addEventListener('input', () => {
