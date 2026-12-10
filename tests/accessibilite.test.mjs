@@ -169,3 +169,54 @@ test('form fields use 16 px text on a phone (no zoom in Safari iOS)', async () =
               .map(el => el.id || el.className));
   assert.deepEqual(small, []);
 });
+
+// ── Lot 2: minor defects ───────────────────────────────────────────────────
+
+test('every column header has a text, also in the internal tool', async () => {
+  for (const mode of ['client', 'internal']) {
+    const context = await browser.newContext({ viewport: PHONE });
+    const page    = await context.newPage();
+    await page.goto(mode === 'client' ? PAGE_URL : PAGE_URL.replace('?mode=client', ''));
+    await page.addScriptTag({ path: AXE_PATH });
+    const violations = await page.evaluate(async () =>
+      (await axe.run(document, { runOnly: ['empty-table-header'] })).violations.flatMap(v => v.nodes.map(n => n.target.join(' '))));
+    assert.deepEqual(violations, [], mode);
+  }
+});
+
+test('"Reprendre l\'exemple" buttons name their question', async () => {
+  const page  = await openClient();
+  const names = await page.$$eval('.btn-example', buttons => buttons.map(b => b.getAttribute('aria-label')));
+  assert.equal(names.length, 21);
+  assert.equal(new Set(names).size, names.length, 'names are unique');
+  const question = (await page.textContent('label[for="client_name"]')).trim();
+  assert.ok(names.includes(`Reprendre l'exemple : ${question}`), names[0]);
+});
+
+test('the autosave time is announced, once per change of its text', async () => {
+  const page = await openClient();
+  assert.equal(await page.getAttribute('#last_saved', 'aria-live'), 'polite');
+  // Saves in the same minute leave the text untouched: nothing new to announce.
+  const changes = await page.evaluate(async () => {
+    let count = 0;
+    new MutationObserver(records => { count += records.length; })
+      .observe(document.getElementById('last_saved'), { childList: true, characterData: true, subtree: true });
+    const counts = [];
+    for (const iso of ['2026-01-01T10:00:05', '2026-01-01T10:00:40', '2026-01-01T10:01:10']) {
+      showLastSaved(iso);
+      await new Promise(resolve => setTimeout(resolve, 0));   // let the observer report
+      counts.push(count);
+    }
+    return counts;
+  });
+  assert.equal(changes[1] - changes[0], 0, 'same minute: no change');
+  assert.ok(changes[2] > changes[1], 'next minute: announced');
+});
+
+test('"Reprendre l\'exemple" buttons are 24 px high at least, 44 px on a phone', async () => {
+  for (const [viewport, min] of [[{ width: 1280, height: 800 }, 24], [PHONE, 44]]) {
+    const page    = await openClient(viewport);
+    const heights = await page.$$eval('.btn-example', buttons => buttons.map(b => b.getBoundingClientRect().height));
+    assert.ok(Math.min(...heights) >= min, `${viewport.width} px: ${Math.min(...heights)} px`);
+  }
+});
