@@ -91,6 +91,7 @@ Aucune configuration serveur requise : les pages sont statiques.
 | `cadrage-projet-client.md` | Canevas source — spec des 9 sections (version 2) |
 | `docs/schema-cadrage-v1.md` | Format du dossier JSON (version 1) |
 | `tests/` | Tests de bout en bout (`npm test`) ; `tests/fixtures/sealed-v1.json` : exemple figé d'enveloppe scellée, avec une clé de test qui ne protège rien |
+| `.pre-commit-config.yaml` | Contrôle avant commit (prek) : aucun export de cadrage ni note du coffre privé |
 | `package.json` | Script de test et dépendances de développement (Playwright, axe-core) ; rien n'est chargé par la page |
 | `docs/plans/` | Plans d'évolution de l'outil |
 | `docs/decisions/` | Décisions propres à l'outil |
@@ -103,6 +104,8 @@ Sauvegarder le dossier avant toute réinitialisation ; « Ouvrir un dossier » p
 ## Données client
 
 Les données saisies restent dans le navigateur ; une fois l'envoi en service, elles n'en sortent que chiffrées, à la demande du client. Aucun cadrage rempli, dossier JSON ni export ne doit être commité : ils sont conservés hors dépôt, en local, 3 ans après le dernier contact avec le client, puis supprimés.
+
+Deux filets le rappellent : `.gitignore` exclut les exports (`cadrage-*.json`, `cadrage-*.md`, sauf le canevas) et le contrôle avant commit refuse un export ajouté de force ou une note marquée `confidentialite: coffre-freelance`. Il s'installe une fois par clone : `uv tool install prek==0.5.7`, puis `prek install` (sans `core.hooksPath`, qui le désactiverait).
 
 ## Licence
 

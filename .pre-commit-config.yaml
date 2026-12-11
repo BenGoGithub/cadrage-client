@@ -1,0 +1,17 @@
+# Pre-commit check: keeps client data out of this public repository.
+# Install once per clone: `uv tool install prek==0.5.7`, then `prek install`.
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: no-cadrage-export
+        name: aucun export de cadrage (cadrage-*.json, cadrage-*.md)
+        language: fail
+        entry: "Export de cadrage refusé : ce fichier contient des données client, il reste hors dépôt."
+        files: (^|/)cadrage-[^/]*\.(json|md)$
+        exclude: ^cadrage-projet-client\.md$
+      - id: no-private-vault-note
+        name: aucune note marquée confidentialite coffre-freelance
+        language: pygrep
+        entry: '^confidentialite:\s*coffre-freelance'
