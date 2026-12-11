@@ -2,3 +2,7 @@
 .env.*
 *.local
 node_modules/
+# Client data: scoping exports stay out of this public repository
+cadrage-*.json
+cadrage-*.md
+!cadrage-projet-client.md
