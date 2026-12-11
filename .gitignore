@@ -6,3 +6,6 @@ node_modules/
 cadrage-*.json
 cadrage-*.md
 !cadrage-projet-client.md
+# Obsidian: local vault settings and trash, opened on docs/
+.obsidian/
+.trash/
