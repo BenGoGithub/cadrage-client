@@ -53,6 +53,7 @@ Fichier de référence lu à chaque session.
 - Fusion en squash vers `actualisation` par Ben ; Ben seul mergeur vers `main`
 - Pas de `--no-verify`, pas de force-push sans validation explicite
 - Toute évolution de l'outil se fait dans `cadrage-client.html` seul : `index.html` et `client.html` ne contiennent aucune logique
+- Contrôle avant commit : prek (`.pre-commit-config.yaml`). Installation une fois par clone : `uv tool install prek==0.5.7`, puis `prek install`. Aucun `core.hooksPath` (il désactive le hook).
 
 ---
 
