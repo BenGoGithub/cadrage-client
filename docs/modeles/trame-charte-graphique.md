@@ -38,6 +38,7 @@ Ce que la marque veut dire avant de savoir à quoi elle ressemble. Tout choix de
 
 | Champ | Consigne | Exemple | Valeur | Statut |
 |---|---|---|---|---|
+| Nom et dénomination | Nom retenu et critères vérifiés : nom de domaine disponible, recherche de marques antérieures (INPI, même classe), comptes de réseaux sociaux libres, facile à prononcer, à écrire et à retenir | Nom court, domaine .fr libre, aucune marque identique dans la même classe | [À compléter] | |
 | Mission | Une phrase : ce que fait la structure et pour qui | Proposer des séjours au calme pour des familles | [À compléter] | |
 | Valeurs | 3 à 5 mots, classés | Authenticité, simplicité, accueil | [À compléter] | |
 | Cibles | Publics prioritaires, du plus au moins important | Familles, randonneurs, groupes | [À compléter] | |
