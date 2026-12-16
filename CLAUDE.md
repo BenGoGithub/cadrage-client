@@ -35,6 +35,8 @@ Fichier de référence lu à chaque session.
   - `cadrage-client.html` — page unique, deux modes : outil interne complet (sections 1–9, liste des inconnues, notes de décision) par défaut, version client avec `?mode=client` (sections 1–7). Les textes propres à chaque mode sont dans la table `MODES` du script.
   - `index.html` — page d'accueil à deux liens (outil interne, version client)
   - `client.html` — redirection vers `cadrage-client.html?mode=client` (anciens liens envoyés aux clients)
+  - `charte-graphique.html` — charte graphique à remplir, page autonome (spec : `docs/modeles/trame-charte-graphique.md`)
+  - `docs/modeles/` — trames réutilisables (charte graphique)
   - `cadrage-projet-client.md` — canevas source / spec des 9 sections, libellés interne et client (seule spec de référence ; l'outil suit la version 2)
   - `docs/plans/` — plans d'évolution
   - `docs/decisions/` — décisions propres à l'outil
@@ -52,7 +54,7 @@ Fichier de référence lu à chaque session.
 - Une session Claude pousse sur `claude/<sujet>` seulement, créée depuis `actualisation` à jour, et ouvre une PR vers `actualisation` ; elle ne fusionne jamais.
 - Fusion en squash vers `actualisation` par Ben ; Ben seul mergeur vers `main`
 - Pas de `--no-verify`, pas de force-push sans validation explicite
-- Toute évolution de l'outil se fait dans `cadrage-client.html` seul : `index.html` et `client.html` ne contiennent aucune logique
+- Toute évolution de l'outil de cadrage se fait dans `cadrage-client.html` seul, celle de la charte dans `charte-graphique.html` seul : `index.html` et `client.html` ne contiennent aucune logique
 - Contrôle avant commit : prek (`.pre-commit-config.yaml`). Installation une fois par clone : `uv tool install prek==0.5.7`, puis `prek install`. Aucun `core.hooksPath` (il désactive le hook).
 
 ---
