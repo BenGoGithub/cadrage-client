@@ -10,12 +10,13 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { generateRecipient, unseal } from './sealed.mjs';
+import { expectedConnectSrc } from '../scripts/check-publication.mjs';
 
 const SOURCE   = new URL('../cadrage-client.html', import.meta.url);
 const ENDPOINT = 'https://middleware.test/cadrage';
 const CORS     = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'Retry-After' };
 const REF      = 'R-20260101-ab12';
-const FOOTER_OFF = "Vos réponses restent sur votre appareil — rien n'est envoyé sur un serveur";
+const FOOTER_OFF = "Vos réponses restent sur votre appareil — elles ne sont envoyées à aucun serveur";
 
 let browser, workDir, recipient, source;
 
@@ -36,6 +37,8 @@ async function configuredPage(name, settings) {
     assert.match(html, line, `SUBMIT.${key} not found`);
     html = html.replace(line, (_, start) => `${start}${JSON.stringify(value)},`);
   }
+  // Same step as a real activation: the CSP must allow the endpoint origin.
+  if (settings.endpoint) html = html.replace("connect-src 'none'", `connect-src ${expectedConnectSrc(settings.endpoint)}`);
   const path = join(workDir, `${name}.html`);
   await writeFile(path, html);
   return pathToFileURL(path).href;
