@@ -17,6 +17,8 @@ Date : 2026-12-09 · Base : `actualisation` = e7a2d43 (même page que `main` = 0
 
 ## Constats
 
+> Suivi au 2026-12-17 : C1 à C5 traités par `docs/plans/plan-mention-donnees-mentions-legales.md` (notice « Vos données », mentions légales, CSP). L'identité du responsable reste à renseigner dans `LEGAL` après l'immatriculation ; `npm run check:publication` bloque la publication tant qu'elle manque.
+
 Statut : **V** vérifié par un essai, **L** vérifié par lecture du code, **D** déduit, **N** non vérifié.
 
 ### Graves

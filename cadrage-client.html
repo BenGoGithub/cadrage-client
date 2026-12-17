@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Blocks any request to a third party. connect-src must match the origin of SUBMIT.endpoint ('none' while it is empty). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Cadrage projet client</title>
 <style>
 :root {
@@ -320,6 +322,21 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 /* Honeypot: off-screen for people, still filled by naive bots. */
 .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+/* ── Data notice and legal notice ── */
+.legal-notices {
+  max-width: 900px;
+  margin: 1.5rem auto 0;
+  padding: 0 1rem;
+  font-size: .85rem;
+  color: var(--muted);
+}
+.legal-notices details { border-top: 1px solid var(--border); padding: .75rem 0; }
+.legal-notices summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.legal-notices dl { margin: .75rem 0 0; display: grid; gap: .5rem; }
+.legal-notices dt { font-weight: 600; }
+.legal-notices dd { margin: 0; }
+.legal-missing { font-style: italic; color: #b45309; }
+
 /* ── Footer ── */
 .app-footer {
   text-align: center;
@@ -339,6 +356,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   .btn-example,
   .part-divider,
   .submit-status,
+  .legal-notices,
   .app-footer { display: none !important; }
 
   .header-panel[hidden] { display: block !important; }
@@ -415,7 +433,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       <button id="btn_export"        class="btn-secondary"      data-only="client">📄 Version lisible</button>
       <button id="btn_reset"         class="btn-reset"          data-text="reset"></button>
     </div>
-    <p class="toolbar-help" data-only="client">Enregistrez votre dossier pour nous l'envoyer, ou pour le reprendre plus tard sur cet appareil ou un autre.</p>
+    <p class="toolbar-help" data-only="client">Enregistrez votre dossier pour nous l'envoyer, ou pour le reprendre plus tard sur cet appareil ou un autre. Vos réponses restent dans ce navigateur jusqu'à « Recommencer » : sur un appareil partagé, cliquez-y après avoir enregistré ou envoyé votre dossier.</p>
   </div>
   <p class="last-saved" id="last_saved" aria-live="polite"></p>
 </header>
@@ -469,7 +487,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <input type="text" id="contact_value" placeholder="Adresse e-mail, numéro ou autre moyen" autocomplete="off" aria-describedby="contact_warning">
         </div>
         <p class="field-warning" id="contact_warning" role="status"></p>
-        <p class="field-help">Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés 3 ans après notre dernier échange, puis supprimés.</p>
+        <p class="field-help">Vos réponses et votre moyen de contact servent uniquement à préparer ce projet. Ils sont conservés 3 ans après notre dernier échange, puis supprimés. <a href="#vos-donnees">Qui traite vos données et vos droits</a></p>
       </div>
     </div>
   </section>
@@ -762,6 +780,18 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
 </main>
 
+<!-- Filled by renderLegalNotices() from LEGAL and HOST. -->
+<div class="legal-notices">
+  <details id="vos-donnees">
+    <summary>Vos données</summary>
+    <dl id="data_notice"></dl>
+  </details>
+  <details id="mentions-legales">
+    <summary>Mentions légales</summary>
+    <dl id="legal_notice"></dl>
+  </details>
+</div>
+
 <footer class="app-footer" data-text="footer"></footer>
 
 <script>
@@ -800,6 +830,7 @@ const MODES = {
       title:    'Cadrage projet client',
       subtitle: 'Formulaire de recueil et cadrage — à valider avec le client avant développement',
       reset:    '↺ Réinitialiser',
+      resetName: 'Réinitialiser',
       saveFile: '💾 Sauvegarder le dossier',
       openFile: '📂 Ouvrir un dossier',
       s1: '1. Contexte client',
@@ -934,6 +965,7 @@ const MODES = {
       title:    'Cadrage de votre projet',
       subtitle: 'Quelques minutes pour nous aider à bien comprendre votre besoin avant notre rendez-vous',
       reset:    '↺ Recommencer',
+      resetName: 'Recommencer',
       saveFile: '💾 Enregistrer',
       submit:   '📨 Envoyer mon dossier',
       openFile: '📂 Reprendre un dossier',
@@ -952,7 +984,7 @@ const MODES = {
       other_heading: 'Autres contraintes',
       s7: '7. Après la mise en ligne',
       s7_help: "Une fois le site en ligne, qui s'occupe de quoi ?",
-      footer: 'Vos réponses restent sur votre appareil — rien n\'est envoyé sur un serveur · Enregistrez votre dossier puis envoyez-nous le fichier',
+      footer: 'Vos réponses restent sur votre appareil — elles ne sont envoyées à aucun serveur · Enregistrez votre dossier puis envoyez-nous le fichier',
     },
     labels: {
       client_name:         'Votre nom ou celui de votre structure',
@@ -1939,6 +1971,83 @@ function downloadFile(content, ext, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// ── Data notice and legal notice ───────────────────────────────────────────
+// Single source of the publisher identity. Fields stay empty until the business
+// is registered: the page then shows "[à compléter]" and
+// `npm run check:publication` fails, so main is not published without them.
+
+/** Publisher identity. name carries the "EI" (entrepreneur individuel) mention. */
+const LEGAL = {
+  name:    '',
+  siret:   '',
+  address: '',
+  email:   '',
+  phone:   '',
+};
+
+/** Host of the published page (GitHub Pages until the move to o2switch). */
+const HOST = {
+  name:      'GitHub, Inc. (GitHub Pages)',
+  address:   '88 Colin P. Kelly Jr. St., San Francisco, CA 94107, États-Unis',
+  phone:     '',
+  outsideEU: true,
+};
+
+const LEGAL_MISSING = '[à compléter]';
+const CNIL_COMPLAINT_URL = 'https://www.cnil.fr/fr/adresser-une-plainte';
+
+/** Text node, or a marked placeholder when the value is still empty. */
+function legalValue(value) {
+  if (value) return document.createTextNode(value);
+  const span = document.createElement('span');
+  span.className = 'legal-missing';
+  span.textContent = LEGAL_MISSING;
+  return span;
+}
+
+/** Appends one term/description pair; parts are strings or nodes. */
+function appendEntry(list, term, parts, attrs = {}) {
+  const dt = document.createElement('dt');
+  const dd = document.createElement('dd');
+  dt.textContent = term;
+  dd.append(...parts);
+  Object.entries(attrs).forEach(([key, value]) => { dt.setAttribute(key, value); dd.setAttribute(key, value); });
+  list.append(dt, dd);
+}
+
+/** Fills the data notice (GDPR art. 13) and the legal notice from LEGAL and HOST. */
+function renderLegalNotices() {
+  const data = field('data_notice');
+  const cnil = Object.assign(document.createElement('a'), { href: CNIL_COMPLAINT_URL, textContent: 'la CNIL' });
+  appendEntry(data, 'Responsable', [legalValue(LEGAL.name), ', joignable à ', legalValue(LEGAL.email), '.']);
+  appendEntry(data, 'Pourquoi', ['Préparer votre projet à partir de vos réponses.']);
+  appendEntry(data, 'Sur quelle base', ['Votre demande : vos réponses servent à préparer un éventuel devis (mesures précontractuelles, article 6.1.b du RGPD).']);
+  appendEntry(data, 'Réponses facultatives', ['Répondez seulement à ce que vous souhaitez : laisser un champ vide est sans conséquence.']);
+  appendEntry(data, 'Qui les reçoit', ['Seulement ', legalValue(LEGAL.name), ". L'hébergeur de cette page (", legalValue(HOST.name), ') ne reçoit pas vos réponses.']);
+  appendEntry(data, 'Durée', ['Vos réponses et votre moyen de contact sont conservés 3 ans après notre dernier échange, puis supprimés.']);
+  appendEntry(data, 'Envoi', ['Un dossier envoyé reste chiffré sur le serveur d\'envoi 30 jours au plus, puis il en est effacé.'], { 'data-sealed': '', hidden: '' });
+  appendEntry(data, 'Sur cet appareil', [`Vos réponses restent dans ce navigateur jusqu'à ce que vous cliquiez sur « ${M.text.resetName} ». Sur un appareil partagé, cliquez-y après avoir enregistré ou envoyé votre dossier.`]);
+  appendEntry(data, 'Visite de la page', [`L'hébergeur enregistre l'adresse IP de chaque visite, pour la sécurité.${HOST.outsideEU ? " Il est établi hors de l'Union européenne." : ''}`]);
+  appendEntry(data, 'Vos droits', ['Accès, rectification, effacement, limitation, opposition et portabilité : écrivez à ', legalValue(LEGAL.email), '.']);
+  appendEntry(data, 'Réclamation', ['Vous pouvez adresser une réclamation à ', cnil, '.']);
+
+  const legal = field('legal_notice');
+  appendEntry(legal, 'Éditeur', [legalValue(LEGAL.name), ' — ', legalValue(LEGAL.address)]);
+  appendEntry(legal, 'SIRET', [legalValue(LEGAL.siret)]);
+  appendEntry(legal, 'Contact', [legalValue(LEGAL.email), ' · ', legalValue(LEGAL.phone)]);
+  appendEntry(legal, 'Directeur de la publication', [legalValue(LEGAL.name)]);
+  appendEntry(legal, 'Hébergeur', [legalValue(HOST.name), ' — ', legalValue(HOST.address), ' · ', legalValue(HOST.phone)]);
+}
+
+/** Opens the notice targeted by the URL fragment (#vos-donnees, #mentions-legales). */
+function openNoticeFromHash() {
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target?.tagName === 'DETAILS') {
+    target.open = true;
+    target.scrollIntoView();
+  }
+}
+
 // ── Submission (sealed) ────────────────────────────────────────────────────
 // The client version can send the case file to the provider, sealed in the
 // browser with the provider's public key: the server only stores a blob it
@@ -2036,6 +2145,7 @@ async function initSubmit() {
   const btn = field('btn_submit');
   btn.hidden = false;
   btn.addEventListener('click', submitCaseFile);
+  document.querySelectorAll('[data-sealed]').forEach(el => { el.hidden = false; });
   document.querySelector('.app-footer').textContent = M.submit.footer;
   refreshToken();
 }
@@ -2263,6 +2373,7 @@ function trackHeaderHeight() {
 
 document.addEventListener('DOMContentLoaded', () => {
   applyMode();
+  renderLegalNotices();
   setHeaderExpanded(true);
   trackHeaderHeight();
   field('contact_type').addEventListener('change', checkContact);
@@ -2308,6 +2419,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.visibilityState === 'hidden') flushSave();
   });
   window.addEventListener('pagehide', flushSave);
+
+  window.addEventListener('hashchange', openNoticeFromHash);
+  openNoticeFromHash();
 });
 </script>
 
