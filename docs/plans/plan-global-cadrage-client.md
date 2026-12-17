@@ -1,6 +1,6 @@
 # Plan global — cadrage-client
 
-Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09
+Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-17
 
 ## TL;DR
 
@@ -75,7 +75,7 @@ Le détail de chaque décision vit à l'endroit indiqué.
 
 Déroulé et liste de contrôle : `docs/plans/gt5-deroule-terrain.md`.
 
-- Tester la dictée vocale sur la version client (en cours, tâche Nextcloud créée).
+- Tester la dictée vocale sur la version client (fait le 2026-12-09, Android et PC ; suites d'ergonomie livrées par #19).
 - Mener le cadrage CLI-01 avec l'outil, dans un espace privé (rien dans le dépôt).
 - Retour d'expérience : ce qui a manqué, corrections v2, décision de clôture.
 

@@ -1,6 +1,6 @@
 # Plan — alléger l'en-tête de la version client
 
-Estimé : 1 séance · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-09 · Statut : plan accepté le 2026-12-09, code écrit sur la même branche
+Estimé : 1 séance · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-17 · Statut : fait, fusionné le 2026-12-09 (#19, 03157af)
 
 ## TL;DR
 

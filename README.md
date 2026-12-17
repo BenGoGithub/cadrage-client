@@ -31,6 +31,16 @@ HTML / CSS / JS vanilla · CSS et JS inline · Zéro backend · Zéro CDN · Tes
 - **Impression / PDF** : `Ctrl+P` → rendu propre, boutons masqués
 - **Accessibilité** (version client) : audit axe et parcours clavier passés, sur téléphone et à 320 px de large (règles WCAG 2.2 A et AA vérifiées par axe-core, plus des contrôles ciblés : noms des champs, focus visible et jamais caché sous l'en-tête, champs à 16 px). Ce n'est pas une déclaration de conformité : axe ne couvre qu'une partie des critères, et la page n'a pas été essayée avec un lecteur d'écran réel (audit : `docs/audits/2026-12-09-accessibilite-confidentialite-version-client.md`)
 
+## Charte graphique
+
+`charte-graphique.html` : page autonome pour remplir la charte graphique d'un client, sur la trame `docs/modeles/trame-charte-graphique.md` (8 sections). Même fonctionnement que le cadrage : sauvegarde automatique dans le navigateur, dossier JSON à enregistrer et rouvrir (« Enregistrer le dossier », « Ouvrir un dossier »), export Markdown, impression.
+
+- Chaque champ : consigne, exemple neutre (« Reprendre l'exemple »), statut (À recueillir, Proposé, Validé) ; compteur en tête de page
+- Palette : sélecteur de couleur, RGB calculé depuis l'HEX ; CMJN saisi à la main (il dépend du profil de l'imprimeur)
+- Contrastes : ratio WCAG calculé pour chaque paire couleur / fond, verdict AA selon le type (texte courant 4,5:1, grand texte ou élément d'interface 3:1), aperçu
+- Contrôle avant validation : trois points vérifiés automatiquement (champs remplis, exemples remplacés, contrastes), les autres à cocher
+- Nom de fichier construit avec le code client et la version, jamais avec un nom
+
 ## Comment ça marche
 
 ```mermaid
@@ -88,6 +98,8 @@ Aucune configuration serveur requise : les pages sont statiques.
 | `cadrage-client.html` | Page unique à deux modes (HTML + CSS + JS inline) : outil interne complet par défaut, version client avec `?mode=client` |
 | `index.html` | Page d'accueil servie à la racine : un lien vers l'outil interne, un vers la version client |
 | `client.html` | Redirection vers `cadrage-client.html?mode=client`, pour les liens déjà envoyés |
+| `charte-graphique.html` | Charte graphique à remplir (page autonome, HTML + CSS + JS inline) |
+| `docs/modeles/trame-charte-graphique.md` | Trame de charte graphique, spec de `charte-graphique.html` |
 | `cadrage-projet-client.md` | Canevas source — spec des 9 sections (version 2) |
 | `docs/schema-cadrage-v1.md` | Format du dossier JSON (version 1) |
 | `tests/` | Tests de bout en bout (`npm test`) ; `tests/fixtures/sealed-v1.json` : exemple figé d'enveloppe scellée, avec une clé de test qui ne protège rien |
@@ -105,7 +117,7 @@ Sauvegarder le dossier avant toute réinitialisation ; « Ouvrir un dossier » p
 
 Les données saisies restent dans le navigateur ; une fois l'envoi en service, elles n'en sortent que chiffrées, à la demande du client. Aucun cadrage rempli, dossier JSON ni export ne doit être commité : ils sont conservés hors dépôt, en local, 3 ans après le dernier contact avec le client, puis supprimés.
 
-Deux filets le rappellent : `.gitignore` exclut les exports (`cadrage-*.json`, `cadrage-*.md`, sauf le canevas) et le contrôle avant commit refuse un export ajouté de force ou une note marquée `confidentialite: coffre-freelance`. Il s'installe une fois par clone : `uv tool install prek==0.5.7`, puis `prek install` (sans `core.hooksPath`, qui le désactiverait).
+Deux filets le rappellent : `.gitignore` exclut les exports (`cadrage-*.json`, `cadrage-*.md`, sauf le canevas ; `charte-graphique-*.json`, `charte-graphique-*.md`) et le contrôle avant commit refuse un export ajouté de force ou une note marquée `confidentialite: coffre-freelance`. Il s'installe une fois par clone : `uv tool install prek==0.5.7`, puis `prek install` (sans `core.hooksPath`, qui le désactiverait).
 
 ## Licence
 

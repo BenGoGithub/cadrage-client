@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charte graphique</title>
+<style>
+:root {
+  --accent:       #2563eb;
+  --accent-light: #eff6ff;
+  --accent-dark:  #1d4ed8;
+  --border:       #e2e8f0;
+  --bg:           #f8fafc;
+  --surface:      #ffffff;
+  --text:         #1e293b;
+  --muted:        #64748b;
+  --ok:           #15803d;
+  --ko:           #b91c1c;
+  --radius:       8px;
+  --shadow:       0 1px 3px rgba(0,0,0,.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+/* ── Header (not sticky: focus can never hide under it) ── */
+.app-header { background: var(--accent); color: #fff; padding: 1rem 2rem; }
+.app-header h1 { font-size: 1.25rem; font-weight: 700; }
+.app-header p  { font-size: .8rem; margin-top: .15rem; }
+.toolbar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
+.toolbar .btn-reset { margin-left: auto; }
+.app-header :focus-visible { outline-color: #fff; }
+
+button { font-family: inherit; cursor: pointer; border: none; border-radius: 6px; min-height: 2.25rem; }
+.btn-primary   { background: #fff; color: var(--accent-dark); padding: .55rem 1.1rem; font-size: .85rem; font-weight: 600; }
+.btn-primary:hover { background: var(--accent-light); }
+.btn-secondary { background: var(--accent-dark); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: .55rem 1.1rem; font-size: .85rem; }
+.btn-secondary:hover { background: #1e40af; }
+.btn-reset     { background: none; color: #fff; text-decoration: underline; padding: .55rem .5rem; font-size: .8rem; }
+.btn-add { background: var(--accent-light); color: var(--accent-dark); border: 1px dashed #93c5fd; padding: .45rem .9rem; font-size: .82rem; margin-top: .6rem; }
+.btn-add:hover { background: #dbeafe; }
+.btn-del { background: none; color: var(--ko); font-size: 1.1rem; min-width: 2.25rem; }
+.btn-del:hover { background: #fee2e2; }
+.btn-example { background: none; color: var(--accent-dark); text-decoration: underline; font-size: .78rem; padding: .2rem .25rem; min-height: 1.5rem; }
+
+/* ── Main ── */
+main { max-width: 960px; margin: 2rem auto 3rem; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.intro { background: var(--accent-light); border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 1rem 1.25rem; font-size: .85rem; color: var(--accent-dark); }
+.counter { font-size: .85rem; font-weight: 600; color: var(--text); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); }
+.card h2 { font-size: 1rem; font-weight: 700; margin-bottom: .3rem; }
+.card h3 { font-size: .9rem; font-weight: 700; margin: 1.25rem 0 .3rem; }
+.section-help { font-size: .82rem; color: var(--muted); margin-bottom: 1rem; }
+.vigilance { font-size: .82rem; color: #92400e; background: #fffbeb; border-left: 3px solid #f59e0b; padding: .5rem .75rem; margin-top: 1rem; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
+.field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.field > label { font-size: .8rem; font-weight: 700; color: var(--text); }
+.field-help { font-size: .78rem; color: var(--muted); }
+.field-actions { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.field-actions label { font-size: .75rem; color: var(--muted); }
+.field-actions select { width: auto; font-size: .8rem; padding: .2rem .4rem; }
+
+input[type="text"], input[type="date"], textarea, select {
+  width: 100%; border: 1px solid #94a3b8; border-radius: 6px; padding: .5rem .75rem;
+  font-size: 16px; font-family: inherit; color: var(--text); background: var(--surface);
+}
+textarea { resize: vertical; min-height: 64px; }
+input[type="color"] { width: 2.5rem; height: 2.25rem; border: 1px solid #94a3b8; border-radius: 6px; padding: 2px; background: var(--surface); flex: none; }
+:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+
+/* ── Tables ── */
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th { text-align: left; font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; border-bottom: 2px solid var(--border); padding: .5rem; white-space: nowrap; }
+td { border-bottom: 1px solid var(--border); padding: .35rem .4rem; vertical-align: middle; }
+td input[type="text"], td input[type="date"], td select { padding: .35rem .5rem; min-width: 7rem; }
+.color-cell { display: flex; gap: .35rem; align-items: center; }
+.color-cell input[type="text"] { min-width: 6.5rem; }
+.auto { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.verdict-ok { color: var(--ok); font-weight: 700; }
+.verdict-ko { color: var(--ko); font-weight: 700; }
+.preview { display: inline-block; padding: .2rem .6rem; border: 1px solid var(--border); border-radius: 4px; font-weight: 600; white-space: nowrap; }
+
+.checks { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+.checks label { display: flex; gap: .6rem; align-items: flex-start; font-size: .9rem; }
+.checks input { width: 1.15rem; height: 1.15rem; margin-top: .2rem; accent-color: var(--accent); flex: none; }
+.checks .auto-note { font-size: .75rem; color: var(--muted); }
+
+.sources { font-size: .8rem; color: var(--muted); }
+.sources a { color: var(--accent-dark); }
+
+@media (max-width: 700px) {
+  .app-header { padding: 1rem; }
+  main { padding: 0 .75rem; }
+  .card { padding: 1rem; }
+  .fields { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .toolbar, .btn-add, .btn-del, .btn-example, .intro { display: none !important; }
+  .app-header { background: none; color: var(--text); padding: 0; }
+  body { background: #fff; font-size: 12px; }
+  .card { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>Charte graphique</h1>
+  <p id="last_saved" aria-live="polite">Pas encore de sauvegarde</p>
+  <div class="toolbar">
+    <button id="btn_save_file" class="btn-primary" type="button">Enregistrer le dossier</button>
+    <button id="btn_open_file" class="btn-secondary" type="button">Ouvrir un dossier</button>
+    <button id="btn_export" class="btn-secondary" type="button">Exporter en Markdown</button>
+    <button id="btn_print" class="btn-secondary" type="button">Imprimer</button>
+    <button id="btn_reset" class="btn-reset" type="button">Effacer</button>
+    <input id="file_input" type="file" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<main>
+  <p class="intro">Chaque champ porte une consigne et un exemple neutre à remplacer. Les réponses restent dans ce navigateur : enregistrez le dossier pour le garder ou le reprendre ailleurs. Le nom du fichier utilise le code client, jamais le nom du client.</p>
+  <p id="counter" class="counter" aria-live="polite"></p>
+  <div id="sections"></div>
+
+  <section class="card" aria-labelledby="title_checks">
+    <h2 id="title_checks">Contrôle avant validation</h2>
+    <ul id="checks" class="checks"></ul>
+  </section>
+
+  <p class="sources">Sources : <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2 (W3C)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">Contraste minimal, critère 1.4.3</a> · <a href="https://accessibilite.numerique.gouv.fr/">RGAA 4.1</a></p>
+</main>
+
+<datalist id="palette_hex"></datalist>
+
+<script>
+'use strict';
+
+/* ───────────── Template (spec: docs/modeles/trame-charte-graphique.md) ───────────── */
+
+const STORAGE_KEY = 'charte-graphique-v1';
+const FILE_FORMAT = 'charte-graphique';
+const FILE_VERSION = 1;
+const STATUSES = ['', 'À recueillir', 'Proposé', 'Validé'];
+const AA_TEXT = 4.5;
+const AA_LARGE = 3;
+const CONTRAST_TYPES = ['Texte courant', 'Grand texte ou élément d’interface'];
+
+/** f(key, label, help, example, long) builds a field definition. */
+const f = (key, label, help, example, long = false) => ({ key, label, help, example, long });
+
+const SECTIONS = [
+  { id: 'identite', title: 'Fiche d’identité de la charte', fields: [
+    f('code_client', 'Code client', 'Code seul, jamais le nom.', 'CLI-00'),
+    f('projet', 'Projet', 'Intitulé court du projet.', 'Site vitrine et réservation'),
+    f('version', 'Version', 'Version de la charte.', 'v1.0'),
+    f('date', 'Date', 'Date de la version (AAAA-MM-JJ).', '2026-01-15'),
+    f('redaction', 'Rédaction', 'Rôle, pas de nom.', 'Prestataire'),
+    f('validation', 'Validation', 'Rôle côté client.', 'Responsable de la structure'),
+    f('supports', 'Supports concernés', 'Liste des supports couverts.', 'Site web, réseaux sociaux, documents imprimés', true),
+  ]},
+  { id: 'fondations', title: '1. Fondations', help: 'Ce que la marque veut dire avant de savoir à quoi elle ressemble. Tout choix des sections suivantes doit pouvoir se justifier ici.', fields: [
+    f('nom', 'Nom et dénomination', 'Nom retenu et critères vérifiés : nom de domaine disponible, recherche de marques antérieures (INPI, même classe), comptes de réseaux sociaux libres, facile à prononcer, à écrire et à retenir.', 'Nom court, domaine .fr libre, aucune marque identique dans la même classe', true),
+    f('mission', 'Mission', 'Une phrase : ce que fait la structure et pour qui.', 'Proposer des séjours au calme pour des familles', true),
+    f('valeurs', 'Valeurs', '3 à 5 mots, classés.', 'Authenticité, simplicité, accueil'),
+    f('cibles', 'Cibles', 'Publics prioritaires, du plus au moins important.', 'Familles, randonneurs, groupes'),
+    f('personnalite', 'Personnalité', '3 adjectifs « est » / 3 adjectifs « n’est pas ».', 'Chaleureux, sobre, local / pas luxueux, pas rustique, pas froid', true),
+    f('ton', 'Ton rédactionnel', 'Tutoiement ou vouvoiement, registre, longueur des phrases.', 'Vouvoiement, phrases courtes, vocabulaire simple', true),
+    f('refs_aimees', 'Références aimées', '2 à 3 exemples et ce qui plaît (pas de copie).', 'Site X : beaucoup de blanc, grandes photos', true),
+    f('refs_evitees', 'Références à éviter', '2 à 3 exemples et ce qui gêne.', 'Site Y : trop chargé, couleurs criardes', true),
+    f('contraintes', 'Contraintes existantes', 'Éléments imposés (label, réseau, logo déjà payé…).', 'Logo existant à conserver', true),
+  ]},
+  { id: 'logo', title: '2. Logo', fields: [
+    f('logo_origine', 'Origine', 'Existant, à retoucher ou à créer ; qui en détient les droits.', 'Existant, fichier source vectoriel disponible', true),
+    f('logo_principal', 'Version principale', 'Description et fichier de référence.', 'Symbole + nom, horizontal'),
+    f('logo_secondaires', 'Versions secondaires', 'Verticale, symbole seul, monochrome, négatif.', 'Symbole seul pour favicon et avatar'),
+    f('logo_protection', 'Zone de protection', 'Marge vide minimale autour du logo, dans une unité du logo.', 'Hauteur de la lettre « x » sur les 4 côtés'),
+    f('logo_taille_min', 'Taille minimale', 'Écran (px) et impression (mm).', '120 px de large / 25 mm'),
+    f('logo_fonds', 'Fonds autorisés', 'Sur quels fonds utiliser quelle version.', 'Clair : couleur ; foncé : négatif blanc'),
+    f('logo_interdits', 'Interdits', 'Ce qu’on ne fait jamais.', 'Déformer, changer les couleurs, ajouter une ombre, pivoter', true),
+    f('logo_formats', 'Formats livrés', 'Un format par usage.', 'SVG (web), PNG transparent (bureautique), PDF vectoriel (impression), ICO/PNG (favicon)', true),
+  ], vigilance: 'Sans fichier source vectoriel (SVG, AI, PDF vectoriel), le logo devra être redessiné. Le vérifier dès le premier échange.' },
+  { id: 'couleurs', title: '3. Couleurs', help: 'La valeur de référence est l’HEX pour l’écran. Le CMJN se demande à l’imprimeur (profil d’impression), il ne se calcule pas ici.', tables: ['palette', 'contrastes'],
+    vigilance: 'Une information n’est jamais portée par la couleur seule (WCAG 1.4.1). Une paire en échec reste décorative, ou la couleur est ajustée.' },
+  { id: 'typographie', title: '4. Typographie', fields: [
+    f('police_titres', 'Police des titres', 'Nom, graisses retenues.', 'Police sans empattement, 600 et 700'),
+    f('police_texte', 'Police du texte', 'Nom, graisses retenues.', 'Même famille, 400 et 600'),
+    f('police_licence', 'Licence', 'Licence et usages couverts (web, impression, application).', 'SIL Open Font License : usage libre'),
+    f('police_hebergement', 'Hébergement web', 'Servie par le site lui-même ou par un service tiers.', 'Auto-hébergée (pas d’appel à un serveur tiers)'),
+    f('police_secours', 'Polices de secours', 'Pile CSS si la police ne charge pas.', 'system-ui, -apple-system, "Segoe UI", sans-serif'),
+    f('police_bureautique', 'Police bureautique', 'Équivalent pour les documents du client.', 'Police système proche'),
+  ], tables: ['echelle'], help: 'Tailles en rem, interligne d’au moins 1,5 pour le texte courant, lignes de 60 à 80 caractères.' },
+  { id: 'images', title: '5. Images et iconographie', fields: [
+    f('photo_style', 'Style photo', 'Lumière, cadrage, présence humaine, traitement.', 'Lumière naturelle, plans larges, peu retouchées', true),
+    f('photo_sources', 'Sources', 'Photos du client, banque d’images, photographe.', 'Photos du client + banque libre de droits'),
+    f('photo_droits', 'Droits', 'Pour chaque source : licence, auteur, autorisation des personnes visibles.', 'Licence notée dans le registre des visuels', true),
+    f('illustrations', 'Illustrations', 'Oui / non, style.', 'Non'),
+    f('icones', 'Icônes', 'Bibliothèque, style (trait, plein), épaisseur.', 'Jeu d’icônes au trait, licence libre'),
+    f('images_formats', 'Formats web', 'Format, poids maximal, dimensions.', 'WebP ou AVIF, < 200 Ko, 1600 px de large max'),
+    f('texte_alternatif', 'Texte alternatif', 'Qui rédige les textes alternatifs.', 'Le prestataire propose, le client valide'),
+    f('images_interdits', 'Interdits', 'Ce qu’on n’utilise pas.', 'Photos génériques de poignées de main, filtres forts', true),
+  ]},
+  { id: 'mise_en_page', title: '6. Mise en page et composants web', help: 'Pour chaque composant : états normal, survol, focus clavier, actif, désactivé, erreur. Focus toujours visible (WCAG 2.4.7) et non masqué (2.4.11), cible d’au moins 24 × 24 px (2.5.8).', fields: [
+    f('grille', 'Grille', 'Colonnes et gouttière.', '12 colonnes, gouttière 24 px'),
+    f('largeur_max', 'Largeur maximale', 'Largeur du contenu.', '1200 px'),
+    f('ruptures', 'Points de rupture', 'Largeurs où la mise en page change.', '640 / 1024 px'),
+    f('espacements', 'Échelle d’espacement', 'Valeurs autorisées pour marges et espacements.', 'Multiples de 8 : 8, 16, 24, 32, 48, 64'),
+    f('arrondis', 'Arrondis', 'Rayon des coins.', '4 px'),
+    f('ombres', 'Ombres', 'Usage et intensité.', 'Une seule ombre légère, cartes uniquement'),
+    f('bouton_principal', 'Bouton principal', 'Couleurs, texte, taille, états.', 'Fond couleur principale, texte blanc, focus : contour 2 px accent', true),
+    f('bouton_secondaire', 'Bouton secondaire', 'Couleurs, texte, taille, états.', 'Contour couleur principale, fond transparent', true),
+    f('liens', 'Liens', 'Couleur, soulignement, états.', 'Soulignés dans le texte, toujours'),
+    f('champs', 'Champs de formulaire', 'Bordure, libellé, message d’erreur.', 'Libellé visible au-dessus, erreur en texte + icône', true),
+    f('cartes', 'Cartes', 'Structure, espacements.', 'Image, titre, texte, lien'),
+    f('navigation', 'Navigation', 'Ordinateur et mobile.', 'Menu repliable sous 1024 px'),
+    f('pied_de_page', 'Pied de page', 'Contenu obligatoire.', 'Mentions légales, contact, confidentialité'),
+    f('jetons', 'Jetons de design (option)', 'Variables CSS ou fichier JSON partagés avec le code.', '--color-primary, --space-2…', true),
+  ]},
+  { id: 'declinaisons', title: '7. Déclinaisons', help: 'Ne remplir que les supports du périmètre. Vérifier les dimensions des réseaux sociaux à la date du projet.', fields: [
+    f('favicon', 'Favicon et icône d’application', 'Tailles et fichiers.', '32 px, 180 px (Apple), 192 et 512 px (manifeste), SVG'),
+    f('reseaux', 'Réseaux sociaux', 'Avatar, bannière, gabarit de publication, image de partage.', 'Image de partage 1200 × 630 px', true),
+    f('signature', 'Signature e-mail', 'Contenu et format.', 'Texte + petit logo, sans image lourde'),
+    f('bureautique', 'Documents bureautiques', 'Modèles de devis, facture, courrier.', 'Modèle de traitement de texte avec styles'),
+    f('impression', 'Impression', 'Cartes de visite, flyers, affiches : formats, fonds perdus, profil.', 'Format 85 × 55 mm, 3 mm de fond perdu', true),
+    f('signaletique', 'Signalétique', 'Panneaux, enseignes.', 'Hors périmètre'),
+  ]},
+  { id: 'gouvernance', title: '8. Livrables et gouvernance', tables: ['livrables'], fields: [
+    f('responsable', 'Responsable de la charte', 'Rôle côté client qui tranche.', 'Responsable de la structure'),
+    f('droits', 'Droits', 'Qui détient les droits sur les créations ; renvoi au contrat.', 'Voir le contrat, clause de cession', true),
+    f('evolutions', 'Évolutions', 'Qui peut demander une modification, comment.', 'Demande écrite, nouvelle version de la charte', true),
+    f('versionnage', 'Versionnage', 'Règle de numérotation.', 'v1.0 validée ; v1.1 ajustement ; v2.0 refonte'),
+    f('hors_perimetre', 'Hors périmètre', 'Sections ou supports exclus.', 'Signalétique, vidéo', true),
+  ], tablesAfter: ['journal'],
+    vigilance: 'La cession des droits d’auteur sur un logo ou des créations doit être écrite et précise (droits cédés, supports, durée, territoire). Elle se règle dans le contrat, pas dans la charte.' },
+];
+
+/** Column types: text, color (hex), select, check, date, auto (computed, read only). */
+const TABLES = {
+  palette: { title: '3.1 Palette', add: '+ Ajouter une couleur', columns: [
+    { key: 'role', label: 'Rôle', type: 'text' },
+    { key: 'nom', label: 'Nom', type: 'text' },
+    { key: 'hex', label: 'HEX', type: 'color' },
+    { key: 'rgb', label: 'RGB', type: 'auto', compute: r => { const c = hexToRgb(r.hex); return c ? c.join(', ') : '—'; } },
+    { key: 'cmjn', label: 'CMJN', type: 'text' },
+    { key: 'pantone', label: 'Pantone', type: 'text' },
+    { key: 'usage', label: 'Usage', type: 'text' },
+    { key: 'statut', label: 'Statut', type: 'select', options: STATUSES },
+  ], defaults: ['Principale', 'Secondaire', 'Accent', 'Texte', 'Fond', 'Neutres (gris)', 'Succès / Erreur / Alerte'].map(role => ({ role })) },
+  contrastes: { title: '3.2 Contrastes (WCAG 2.2, niveau AA)', help: 'Seuils : 4,5:1 pour le texte courant ; 3:1 pour le grand texte (≥ 24 px, ou ≥ 18,66 px en gras), les bordures de champs, les icônes porteuses de sens et le focus. Une ligne par paire réellement utilisée ; les couleurs de la palette sont proposées.',
+    add: '+ Ajouter une paire', columns: [
+    { key: 'element', label: 'Élément', type: 'text' },
+    { key: 'type', label: 'Type', type: 'select', options: CONTRAST_TYPES },
+    { key: 'texte', label: 'Couleur', type: 'color', list: 'palette_hex' },
+    { key: 'fond', label: 'Fond', type: 'color', list: 'palette_hex' },
+    { key: 'ratio', label: 'Ratio', type: 'auto', compute: r => { const x = pairRatio(r); return x ? `${x.toFixed(2).replace('.', ',')}:1` : '—'; } },
+    { key: 'aa', label: 'AA', type: 'auto', compute: r => { const v = pairVerdict(r); return v === null ? '—' : v ? 'Oui' : 'Non'; } },
+    { key: 'apercu', label: 'Aperçu', type: 'auto', compute: () => 'Exemple' },
+  ], defaults: [{ element: 'Texte courant', type: CONTRAST_TYPES[0] }] },
+  echelle: { title: 'Échelle typographique (écran)', add: '+ Ajouter un niveau', columns: [
+    { key: 'niveau', label: 'Niveau', type: 'text' },
+    { key: 'taille', label: 'Taille', type: 'text' },
+    { key: 'graisse', label: 'Graisse', type: 'text' },
+    { key: 'interligne', label: 'Interligne', type: 'text' },
+    { key: 'usage', label: 'Usage', type: 'text' },
+  ], defaults: ['H1', 'H2', 'H3', 'Texte', 'Petit texte'].map(niveau => ({ niveau })) },
+  livrables: { title: '8.1 Livrables', add: '+ Ajouter un livrable', columns: [
+    { key: 'livrable', label: 'Livrable', type: 'text' },
+    { key: 'format', label: 'Format', type: 'text' },
+    { key: 'livre', label: 'Livré', type: 'check' },
+    { key: 'date', label: 'Date', type: 'date' },
+  ], defaults: [
+    { livrable: 'Charte graphique', format: 'PDF + source' },
+    { livrable: 'Logos, toutes versions', format: 'SVG, PNG, PDF' },
+    { livrable: 'Palette', format: 'Nuancier ou tableau' },
+    { livrable: 'Polices ou liens de téléchargement', format: 'Selon licence' },
+    { livrable: 'Gabarits (réseaux, documents)', format: 'Selon les supports' },
+  ]},
+  journal: { title: '8.3 Journal des versions', add: '+ Ajouter une version', columns: [
+    { key: 'version', label: 'Version', type: 'text' },
+    { key: 'date', label: 'Date', type: 'date' },
+    { key: 'changements', label: 'Changements', type: 'text' },
+    { key: 'valide_par', label: 'Validé par (rôle)', type: 'text' },
+  ], defaults: [{ version: 'v1.0', changements: 'Première version' }] },
+};
+
+const ALL_FIELDS = SECTIONS.flatMap(s => s.fields || []);
+
+const CHECKS = [
+  { key: 'complete', label: 'Aucun champ vide.', auto: d => ALL_FIELDS.every(x => (d.fields[x.key]?.value || '').trim()) },
+  { key: 'examples', label: 'Tous les exemples de la trame remplacés.', auto: d => ALL_FIELDS.every(x => (d.fields[x.key]?.value || '').trim() !== x.example) },
+  { key: 'contrast', label: 'Chaque paire couleur / fond passe AA.', auto: d => { const rows = d.tables.contrastes.filter(r => pairRatio(r)); return rows.length > 0 && rows.every(pairVerdict); } },
+  { key: 'licences', label: 'Licences des polices, images et icônes notées.' },
+  { key: 'vectoriel', label: 'Fichiers sources du logo en vectoriel disponibles.' },
+  { key: 'perimetre', label: 'Hors périmètre écrit.' },
+  { key: 'validation', label: 'Validation écrite du client, datée, reportée au journal des versions.' },
+];
+
+/* ───────────── Colour maths (WCAG 2.x) ───────────── */
+
+/** Returns '#RRGGBB' for a 3- or 6-digit hex colour (with or without '#'), else null. */
+function normalizeHex(value) {
+  const m = String(value || '').trim().replace(/^#/, '').match(/^([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].replace(/./g, c => c + c) : m[1];
+  return `#${h.toUpperCase()}`;
+}
+
+/** Returns [r, g, b] (0-255) or null. */
+function hexToRgb(value) {
+  const hex = normalizeHex(value);
+  return hex ? [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) : null;
+}
+
+/** Relative luminance as defined by WCAG 2.x. */
+function relativeLuminance(rgb) {
+  const [r, g, b] = rgb.map(v => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Contrast ratio between two hex colours (1 to 21), or null if one is invalid. */
+function contrastRatio(a, b) {
+  const ca = hexToRgb(a), cb = hexToRgb(b);
+  if (!ca || !cb) return null;
+  const [hi, lo] = [relativeLuminance(ca), relativeLuminance(cb)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const pairRatio = row => contrastRatio(row.texte, row.fond);
+/** True / false against the AA threshold of the pair type, null if the pair is incomplete. */
+function pairVerdict(row) {
+  const ratio = pairRatio(row);
+  if (ratio === null) return null;
+  return ratio >= (row.type === CONTRAST_TYPES[1] ? AA_LARGE : AA_TEXT);
+}
+
+/* ───────────── Rendering ───────────── */
+
+const $ = id => document.getElementById(id);
+
+function el(tag, attrs = {}, text) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([k, v]) => { if (v !== undefined && v !== null) node.setAttribute(k, v); });
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function renderField(def) {
+  const wrap = el('div', { class: 'field' });
+  wrap.append(el('label', { for: `f_${def.key}` }, def.label));
+  wrap.append(el('p', { class: 'field-help', id: `h_${def.key}` }, `${def.help} Exemple : ${def.example}`));
+  wrap.append(el(def.long ? 'textarea' : 'input', { id: `f_${def.key}`, type: def.long ? undefined : 'text', 'aria-describedby': `h_${def.key}`, 'data-field': def.key, rows: def.long ? 2 : undefined }));
+  const actions = el('div', { class: 'field-actions' });
+  actions.append(el('button', { type: 'button', class: 'btn-example', 'data-example': def.key, 'aria-label': `Reprendre l’exemple : ${def.label}` }, 'Reprendre l’exemple'));
+  const status = el('span');
+  status.append(el('label', { for: `s_${def.key}` }, 'Statut '));
+  const select = el('select', { id: `s_${def.key}`, 'data-status': def.key });
+  STATUSES.forEach(s => select.append(el('option', { value: s }, s || '—')));
+  status.append(select);
+  actions.append(status);
+  wrap.append(actions);
+  return wrap;
+}
+
+function renderTable(key) {
+  const def = TABLES[key];
+  const box = el('div', { class: 'table-block' });
+  box.append(el('h3', { id: `t_${key}` }, def.title));
+  if (def.help) box.append(el('p', { class: 'section-help' }, def.help));
+  const wrapper = el('div', { class: 'table-wrapper' });
+  const table = el('table', { 'aria-labelledby': `t_${key}` });
+  const head = el('tr');
+  def.columns.forEach(c => head.append(el('th', { scope: 'col' }, c.label)));
+  head.append(el('th', { scope: 'col' }, 'Action'));
+  const thead = el('thead');
+  thead.append(head);
+  table.append(thead);
+  table.append(el('tbody', { id: `tb_${key}` }));
+  wrapper.append(table);
+  box.append(wrapper);
+  box.append(el('button', { type: 'button', class: 'btn-add', 'data-add': key }, def.add));
+  return box;
+}
+
+function renderCell(col, value, label) {
+  const td = el('td');
+  if (col.type === 'auto') {
+    td.append(el('span', { class: col.key === 'apercu' ? 'preview' : 'auto', 'data-auto': col.key }));
+    return td;
+  }
+  if (col.type === 'check') {
+    td.append(el('input', { type: 'checkbox', 'data-col': col.key, 'aria-label': label }));
+    td.firstChild.checked = Boolean(value);
+    return td;
+  }
+  if (col.type === 'select') {
+    const s = el('select', { 'data-col': col.key, 'aria-label': label });
+    col.options.forEach(o => s.append(el('option', { value: o }, o || '—')));
+    s.value = col.options.includes(value) ? value : col.options[0];
+    td.append(s);
+    return td;
+  }
+  const input = el('input', { type: col.type === 'date' ? 'date' : 'text', 'data-col': col.key, 'aria-label': label, list: col.list });
+  input.value = value || '';
+  if (col.type !== 'color') { td.append(input); return td; }
+  const cell = el('div', { class: 'color-cell' });
+  const picker = el('input', { type: 'color', 'aria-label': `${label} (sélecteur)`, 'data-picker': col.key, tabindex: '-1' });
+  picker.value = normalizeHex(value) || '#FFFFFF';
+  cell.append(picker, input);
+  td.append(cell);
+  return td;
+}
+
+function appendRow(key, row = {}) {
+  const def = TABLES[key];
+  const tbody = $(`tb_${key}`);
+  const n = tbody.rows.length + 1;
+  const tr = el('tr');
+  def.columns.forEach(c => tr.append(renderCell(c, row[c.key], `${c.label}, ligne ${n}`)));
+  const td = el('td');
+  td.append(el('button', { type: 'button', class: 'btn-del', 'data-del': key, 'aria-label': `Supprimer la ligne ${n} : ${def.title}` }, '×'));
+  tr.append(td);
+  tbody.append(tr);
+}
+
+function renderAll() {
+  const root = $('sections');
+  SECTIONS.forEach(s => {
+    const card = el('section', { class: 'card', id: `sec_${s.id}`, 'aria-labelledby': `title_${s.id}` });
+    card.append(el('h2', { id: `title_${s.id}` }, s.title));
+    if (s.help) card.append(el('p', { class: 'section-help' }, s.help));
+    (s.tables || []).forEach(t => card.append(renderTable(t)));
+    if (s.fields) {
+      const grid = el('div', { class: 'fields' });
+      s.fields.forEach(x => grid.append(renderField(x)));
+      card.append(grid);
+    }
+    (s.tablesAfter || []).forEach(t => card.append(renderTable(t)));
+    if (s.vigilance) card.append(el('p', { class: 'vigilance' }, s.vigilance));
+    root.append(card);
+  });
+  const list = $('checks');
+  CHECKS.forEach(c => {
+    const li = el('li');
+    const label = el('label');
+    const box = el('input', { type: 'checkbox', id: `c_${c.key}`, 'data-check': c.key });
+    if (c.auto) box.disabled = true;
+    label.append(box, el('span', {}, c.label));
+    if (c.auto) label.lastChild.append(el('span', { class: 'auto-note' }, ' (vérifié automatiquement)'));
+    li.append(label);
+    list.append(li);
+  });
+}
+
+/* ───────────── State ───────────── */
+
+function emptyData() {
+  const tables = {};
+  Object.entries(TABLES).forEach(([k, t]) => { tables[k] = t.defaults.map(r => ({ ...r })); });
+  return { fields: {}, tables, checks: {} };
+}
+
+function readRows(key) {
+  return [...$(`tb_${key}`).rows].map(tr => {
+    const row = {};
+    tr.querySelectorAll('[data-col]').forEach(i => { row[i.dataset.col] = i.type === 'checkbox' ? i.checked : i.value; });
+    return row;
+  });
+}
+
+/** Every answer of the page, as saved in the browser and in the case file. */
+function collectData() {
+  const data = { fields: {}, tables: {}, checks: {} };
+  ALL_FIELDS.forEach(x => { data.fields[x.key] = { value: $(`f_${x.key}`).value, status: $(`s_${x.key}`).value }; });
+  Object.keys(TABLES).forEach(k => { data.tables[k] = readRows(k); });
+  CHECKS.filter(c => !c.auto).forEach(c => { data.checks[c.key] = $(`c_${c.key}`).checked; });
+  return data;
+}
+
+function applyData(data) {
+  const base = emptyData();
+  ALL_FIELDS.forEach(x => {
+    const v = data.fields?.[x.key] || {};
+    $(`f_${x.key}`).value = v.value || '';
+    $(`s_${x.key}`).value = STATUSES.includes(v.status) ? v.status : '';
+  });
+  Object.keys(TABLES).forEach(k => {
+    $(`tb_${k}`).replaceChildren();
+    const rows = Array.isArray(data.tables?.[k]) ? data.tables[k] : base.tables[k];
+    rows.forEach(r => appendRow(k, r));
+  });
+  CHECKS.filter(c => !c.auto).forEach(c => { $(`c_${c.key}`).checked = Boolean(data.checks?.[c.key]); });
+  refresh();
+}
+
+/** Updates computed cells, palette suggestions, automatic checks and the counter. */
+function refresh() {
+  const data = collectData();
+  Object.entries(TABLES).forEach(([k, def]) => {
+    [...$(`tb_${k}`).rows].forEach((tr, i) => {
+      const row = data.tables[k][i];
+      def.columns.filter(c => c.type === 'auto').forEach(c => {
+        const span = tr.querySelector(`[data-auto="${c.key}"]`);
+        span.textContent = c.compute(row);
+        if (c.key === 'aa') span.className = `auto ${span.textContent === 'Oui' ? 'verdict-ok' : span.textContent === 'Non' ? 'verdict-ko' : ''}`;
+        if (c.key === 'apercu') {
+          span.style.color = normalizeHex(row.texte) || '';
+          span.style.background = normalizeHex(row.fond) || '';
+        }
+      });
+    });
+  });
+  const list = $('palette_hex');
+  list.replaceChildren();
+  data.tables.palette.forEach(r => { const h = normalizeHex(r.hex); if (h) list.append(el('option', { value: h }, r.nom || r.role || h)); });
+  CHECKS.filter(c => c.auto).forEach(c => { $(`c_${c.key}`).checked = Boolean(c.auto(data)); });
+  $('counter').textContent = counterText(data);
+  return data;
+}
+
+function counterText(data) {
+  const values = Object.values(data.fields);
+  const filled = values.filter(v => v.value.trim()).length;
+  const count = s => values.filter(v => v.status === s).length;
+  return `${filled}/${ALL_FIELDS.length} champs remplis · À recueillir : ${count('À recueillir')} · Proposé : ${count('Proposé')} · Validé : ${count('Validé')}`;
+}
+
+/* ───────────── Autosave ───────────── */
+
+let saveTimer = null;
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = null; persist(); }, 300);
+}
+
+function flushSave() {
+  if (saveTimer === null) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  persist();
+}
+
+function persist() {
+  const savedAt = new Date().toISOString();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...collectData(), savedAt }));
+    showLastSaved(savedAt);
+  } catch (err) {
+    console.warn('Autosave unavailable:', err);
+  }
+}
+
+function showLastSaved(iso) {
+  const d = iso && new Date(iso);
+  const text = iso
+    ? `Dernière sauvegarde : ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+    : 'Pas encore de sauvegarde';
+  if ($('last_saved').textContent !== text) $('last_saved').textContent = text;
+}
+
+function restore() {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { data = null; }
+  applyData(data || emptyData());
+  showLastSaved(data?.savedAt || null);
+}
+
+/* ───────────── Files: case file (JSON) and Markdown export ───────────── */
+
+/** File name built from the client code only, never from a name. */
+function fileName(ext) {
+  const code = ($('f_code_client').value || '').trim().replace(/[^A-Za-z0-9-]/g, '');
+  const version = ($('f_version').value || '').trim().replace(/[^A-Za-z0-9.-]/g, '');
+  return ['charte-graphique', code, version].filter(Boolean).join('-') + `.${ext}`;
+}
+
+function downloadFile(content, name, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = el('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildCaseFile() {
+  return { format: FILE_FORMAT, version: FILE_VERSION, savedAt: new Date().toISOString(), data: collectData() };
+}
+
+/** Returns the data of a case file, or throws with a message for the user. */
+function parseCaseFile(text) {
+  let file;
+  try { file = JSON.parse(text); } catch { throw new Error('Ce fichier n’est pas un dossier JSON lisible.'); }
+  if (file?.format !== FILE_FORMAT) throw new Error('Ce fichier n’est pas un dossier de charte graphique.');
+  if (file.version !== FILE_VERSION) throw new Error(`Version de dossier non prise en charge : ${file.version}.`);
+  if (typeof file.data !== 'object' || file.data === null) throw new Error('Le dossier est vide ou abîmé.');
+  return file.data;
+}
+
+const mdCell = v => String(v ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>').trim();
+const mdRow = cells => `| ${cells.map(mdCell).join(' | ')} |`;
+
+function mdTable(key, rows) {
+  const def = TABLES[key];
+  const cols = def.columns.filter(c => c.key !== 'apercu');
+  const lines = [`### ${def.title}`, '', mdRow(cols.map(c => c.label)), mdRow(cols.map(() => '---'))];
+  rows.forEach(r => lines.push(mdRow(cols.map(c => c.type === 'auto' ? c.compute(r) : c.type === 'check' ? (r[c.key] ? 'Oui' : 'Non') : r[c.key]))));
+  return lines.concat('').join('\n');
+}
+
+function buildMarkdown(data = collectData()) {
+  const out = ['# Charte graphique', ''];
+  SECTIONS.forEach(s => {
+    out.push(`## ${s.title}`, '');
+    (s.tables || []).forEach(t => out.push(mdTable(t, data.tables[t])));
+    if (s.fields) {
+      out.push(mdRow(['Champ', 'Valeur', 'Statut']), mdRow(['---', '---', '---']));
+      s.fields.forEach(x => { const v = data.fields[x.key] || {}; out.push(mdRow([x.label, v.value, v.status])); });
+      out.push('');
+    }
+    (s.tablesAfter || []).forEach(t => out.push(mdTable(t, data.tables[t])));
+  });
+  out.push('## Contrôle avant validation', '');
+  CHECKS.forEach(c => out.push(`- [${(c.auto ? c.auto(data) : data.checks[c.key]) ? 'x' : ' '}] ${c.label}`));
+  return out.join('\n') + '\n';
+}
+
+/* ───────────── Events ───────────── */
+
+function onChange(event) {
+  const t = event.target;
+  if (t.dataset.picker) {
+    const text = t.parentElement.querySelector('[data-col]');
+    text.value = t.value.toUpperCase();
+  } else if (t.dataset.col && t.parentElement.classList.contains('color-cell')) {
+    const hex = normalizeHex(t.value);
+    if (hex) t.parentElement.querySelector('[data-picker]').value = hex;
+  }
+  refresh();
+  scheduleSave();
+}
+
+function onClick(event) {
+  const t = event.target.closest('button');
+  if (!t) return;
+  if (t.dataset.example) {
+    const def = ALL_FIELDS.find(x => x.key === t.dataset.example);
+    $(`f_${def.key}`).value = def.example;
+  } else if (t.dataset.add) {
+    appendRow(t.dataset.add);
+    $(`tb_${t.dataset.add}`).lastElementChild.querySelector('[data-col]').focus();
+  } else if (t.dataset.del) {
+    const key = t.dataset.del;
+    t.closest('tr').remove();
+    const rows = readRows(key);
+    $(`tb_${key}`).replaceChildren();
+    rows.forEach(r => appendRow(key, r));
+  } else {
+    return;
+  }
+  refresh();
+  scheduleSave();
+}
+
+function init() {
+  renderAll();
+  restore();
+  document.addEventListener('input', onChange);
+  document.addEventListener('change', onChange);
+  document.addEventListener('click', onClick);
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+
+  $('btn_save_file').addEventListener('click', () => downloadFile(JSON.stringify(buildCaseFile(), null, 2), fileName('json'), 'application/json'));
+  $('btn_export').addEventListener('click', () => downloadFile(buildMarkdown(), fileName('md'), 'text/markdown'));
+  $('btn_print').addEventListener('click', () => window.print());
+  $('btn_open_file').addEventListener('click', () => $('file_input').click());
+  $('file_input').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const data = parseCaseFile(await file.text());
+      if (localStorage.getItem(STORAGE_KEY) && !confirm('Ouvrir ce dossier remplace les réponses en cours. Continuer ?')) return;
+      applyData(data);
+      persist();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+  $('btn_reset').addEventListener('click', () => {
+    if (!confirm('Effacer toutes les réponses de cette page ? Enregistrez d’abord le dossier pour le garder.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    applyData(emptyData());
+    showLastSaved(null);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
