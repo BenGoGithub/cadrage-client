@@ -85,6 +85,14 @@ npx playwright install chromium
 npm test
 ```
 
+Avant de publier `actualisation` sur `main` :
+
+```bash
+npm run check:publication
+```
+
+Il échoue tant que l'identité de l'éditeur (`LEGAL`) ou les coordonnées de l'hébergeur (`HOST`) de `cadrage-client.html` ont un champ vide, ou si la CSP ne correspond pas à l'adresse d'envoi.
+
 ### Hébergement
 
 La branche `main` sera déployée sur `cadrage.<domaine>.fr` (hébergement mutualisé, cPanel, Git Version Control) : `index.html` est servi à la racine.
@@ -102,6 +110,7 @@ Aucune configuration serveur requise : les pages sont statiques.
 | `docs/modeles/trame-charte-graphique.md` | Trame de charte graphique, spec de `charte-graphique.html` |
 | `cadrage-projet-client.md` | Canevas source — spec des 9 sections (version 2) |
 | `docs/schema-cadrage-v1.md` | Format du dossier JSON (version 1) |
+| `scripts/check-publication.mjs` | Contrôle avant publication sur `main` (`npm run check:publication`) : identité de l'éditeur, hébergeur, CSP |
 | `tests/` | Tests de bout en bout (`npm test`) ; `tests/fixtures/sealed-v1.json` : exemple figé d'enveloppe scellée, avec une clé de test qui ne protège rien |
 | `.pre-commit-config.yaml` | Contrôle avant commit (prek) : aucun export de cadrage ni note du coffre privé |
 | `package.json` | Script de test et dépendances de développement (Playwright, axe-core) ; rien n'est chargé par la page |
@@ -115,7 +124,7 @@ Sauvegarder le dossier avant toute réinitialisation ; « Ouvrir un dossier » p
 
 ## Données client
 
-Les données saisies restent dans le navigateur ; une fois l'envoi en service, elles n'en sortent que chiffrées, à la demande du client. Aucun cadrage rempli, dossier JSON ni export ne doit être commité : ils sont conservés hors dépôt, en local, 3 ans après le dernier contact avec le client, puis supprimés.
+La page porte une notice « Vos données » (responsable, finalité, base légale, durée, droits, CNIL) et des mentions légales, générées depuis les constantes `LEGAL` et `HOST` ; une politique de sécurité du contenu (CSP) bloque toute requête vers un tiers. Les données saisies restent dans le navigateur ; une fois l'envoi en service, elles n'en sortent que chiffrées, à la demande du client. Aucun cadrage rempli, dossier JSON ni export ne doit être commité : ils sont conservés hors dépôt, en local, 3 ans après le dernier contact avec le client, puis supprimés.
 
 Deux filets le rappellent : `.gitignore` exclut les exports (`cadrage-*.json`, `cadrage-*.md`, sauf le canevas ; `charte-graphique-*.json`, `charte-graphique-*.md`) et le contrôle avant commit refuse un export ajouté de force ou une note marquée `confidentialite: coffre-freelance`. Il s'installe une fois par clone : `uv tool install prek==0.5.7`, puis `prek install` (sans `core.hooksPath`, qui le désactiverait).
 

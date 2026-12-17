@@ -1,6 +1,6 @@
 # Plan — mention d'information sur les données et mentions légales
 
-Estimé : 1 séance · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-11 · Statut : plan proposé, aucun code avant accord
+Estimé : 1 séance · Réel : ½ séance · Liste : project-operating-system · Mis à jour : 2026-12-17 · Statut : plan accepté le 2026-12-17 (avec le champ téléphone), code livré ; `LEGAL` vide jusqu'à l'immatriculation
 
 ## TL;DR
 
@@ -41,9 +41,9 @@ const LEGAL = { name: '', siret: '', address: '', email: '', phone: '' };
 const HOST  = { name: '', address: '', phone: '', outsideEU: true };
 ```
 
-- Les quatre champs prévus (nom, SIRET, adresse, e-mail) plus **le téléphone**, que la fiche officielle F37351 range dans les coordonnées à donner. À confirmer avant le code (§8).
+- Les quatre champs prévus (nom, SIRET, adresse, e-mail) plus **le téléphone**, que la fiche officielle F37351 range dans les coordonnées à donner (accepté le 2026-12-17).
 - `name` porte la mention « EI » (entrepreneur individuel) exigée par la même fiche.
-- `HOST` décrit l'hébergeur actuel (GitHub Pages, hors UE), puis o2switch au déploiement. Ses coordonnées se relèvent sur la page officielle de l'hébergeur au moment du code, pas de mémoire.
+- `HOST` décrit l'hébergeur actuel (GitHub Pages, hors UE), puis o2switch au déploiement. Nom et adresse relevés dans la [déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (rubrique « Contact ») ; elle ne donne aucun téléphone, donc `HOST.phone` reste vide et bloque la publication jusqu'au passage à o2switch ou à un numéro relevé à la source.
 - Une fonction `legalValue(key)` rend la valeur, ou « [à compléter] » si elle est vide. Tout l'affichage passe par elle (DRY).
 
 ## 3. Notice « Vos données » (C1, C2, C4)
@@ -61,7 +61,7 @@ Information en deux niveaux, comme le recommande la CNIL :
   - **C2** : « Vos réponses restent dans ce navigateur jusqu'à ce que vous cliquiez sur Recommencer. Sur un appareil partagé, cliquez-y après avoir enregistré ou envoyé votre dossier. » Même phrase ajoutée à `.toolbar-help` en version client ;
   - **C4** : « L'hébergeur de cette page enregistre l'adresse IP de chaque visite, pour la sécurité » ; si `HOST.outsideEU`, le dire ;
   - droits : accès, rectification, effacement, limitation, opposition, portabilité, par e-mail à `LEGAL.email` ;
-  - réclamation auprès de la CNIL (lien vers sa page de plainte, relevé au moment du code).
+  - réclamation auprès de la CNIL (lien vers [Adresser une plainte](https://www.cnil.fr/fr/adresser-une-plainte)).
 - Pied de page client : « rien n'est envoyé sur un serveur » devient « vos réponses ne sont envoyées à aucun serveur » (C4).
 - Le bloc n'entre ni dans le dossier JSON, ni dans les exports Markdown, ni à l'impression.
 
@@ -109,7 +109,8 @@ Commits séparés : le code (`feat:`), puis la documentation (`docs:` : README, 
 ## 8. Hors périmètre et points ouverts
 
 - Valeurs de `LEGAL` : renseignées après l'immatriculation, dans une PR à part, relue avant la publication.
-- Téléphone : cinquième champ proposé (§2), à confirmer.
+- Téléphone de l'hébergeur : absent des pages officielles de GitHub (§2).
+- Autre page publiée : `charte-graphique.html` (arrivée après ce plan) ne porte pas encore les mentions légales ; à traiter avec elle.
 - Base légale : piste art. 6.1.b, à confirmer ; à revoir avec l'ADR-003 si un contrat est signé.
 - Statut de l'activité, CGV, tarifs : hors de ce dépôt.
 - En-têtes HTTP (`frame-ancestors`, journaux de l'hébergeur) : plan de déploiement o2switch.
