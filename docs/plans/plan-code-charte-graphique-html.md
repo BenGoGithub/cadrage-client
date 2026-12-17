@@ -1,6 +1,6 @@
 # Plan de code — page « Charte graphique » à remplir
 
-Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-14 · Statut : plan proposé, aucun code avant accord
+Estimé : à définir · Réel : — · Liste : project-operating-system · Mis à jour : 2026-12-17 · Statut : fait, fusionné le 2026-12-14 (#32, 9809a1a)
 
 ## TL;DR
 
