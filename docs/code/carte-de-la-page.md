@@ -2,7 +2,7 @@
 
 `cadrage-client.html` contient tout l'outil : style, formulaire et script, sans dépendance. `index.html` et `client.html` n'ont aucune logique (accueil et redirection).
 
-Repère : branche `actualisation`, commit `0767781`.
+Repère : branche `actualisation`, commit `e124916`.
 
 ## Ordre du fichier
 
@@ -21,6 +21,7 @@ Repère : branche `actualisation`, commit `0767781`.
 | Tableaux | `appendMoscowRow()`, `buildAfterTable()`, `appendJalonRow()`, `appendDecisionRow()` et leurs `read…()` | MoSCoW, « après la mise en ligne », jalons, notes de décision |
 | Export Markdown | `buildMarkdown(includeInternalNotes)`, `downloadMarkdown()` | Export client ou complet |
 | Dossier JSON | `buildCaseFile()`, `downloadCaseFile()`, `openCaseFile()`, `selectValuesValid()` | Sauvegarde et réouverture du dossier, contrôle des valeurs |
+| Notices | `LEGAL`, `HOST`, `renderLegalNotices()`, `openNoticeFromHash()` | Notice sur les données et mentions légales en pied de page ; un champ vide s'affiche « [à compléter] » |
 | Envoi scellé | `SUBMIT`, `sealCaseFile()`, `submitCaseFile()`, `sendSealed()` | Chiffrement dans le navigateur puis envoi ; bouton caché tant que `SUBMIT` est vide |
 | Aides | `field()`, `val()`, `makeTd()`, `makeInput()`, `makeSelect()`, `mdCell()` | Accès au DOM et construction des cellules |
 | En-tête | `setHeaderExpanded()`, `trackHeaderHeight()` | En-tête repliable, hauteur suivie pour que le focus ne passe pas dessous |
@@ -31,3 +32,4 @@ Repère : branche `actualisation`, commit `0767781`.
 - Un libellé qui diffère selon le mode : table `MODES`.
 - Une question : le HTML de sa section, puis la liste de champs concernée, puis `buildMarkdown()`. Le format du dossier change seulement si la clé est nouvelle : voir [../schema-cadrage-v1.md](../schema-cadrage-v1.md).
 - L'adresse d'envoi et la clé publique : `SUBMIT` (contrat : [../plans/plan-envoi-cadrage-submit.md](../plans/plan-envoi-cadrage-submit.md)).
+- L'identité de l'éditeur et l'hébergeur : `LEGAL` et `HOST`, puis `npm run check:publication` avant de publier (plan : [../plans/plan-mention-donnees-mentions-legales.md](../plans/plan-mention-donnees-mentions-legales.md)).
