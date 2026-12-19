@@ -9,3 +9,6 @@ cadrage-*.md
 # Client data: brand guidelines exports stay out too
 charte-graphique-*.json
 charte-graphique-*.md
+# Obsidian: local vault settings and trash, opened on docs/
+.obsidian/
+.trash/
